@@ -109,6 +109,8 @@ body {
 .btn-easy { background: linear-gradient(135deg, #00e676, #00b8d4); }
 .btn-medium { background: linear-gradient(135deg, #ffb300, #ff6d00); }
 .btn-hard { background: linear-gradient(135deg, #ff1744, #d500f9); }
+.btn-mode-sentence { background: linear-gradient(135deg, #00c6ff, #7b2ff7); }
+.btn-mode-duel { background: linear-gradient(135deg, #ffea00, #ff1744); }
 .btn-start { background: linear-gradient(135deg, var(--pink), var(--purple)); margin-top: 10px; }
 .btn-secondary { background: linear-gradient(135deg, #37474f, #263238); margin-top: 10px; }
 
@@ -183,6 +185,20 @@ body {
     min-width: 60px;
     border-bottom: 3px solid var(--pink);
     text-align: center;
+}
+
+.sentence.duel-prompt {
+    font-size: clamp(1.4rem, 6vw, 2rem);
+    font-weight: 800;
+}
+
+.options.duel-options {
+    grid-template-columns: 1fr;
+}
+
+.options.duel-options .option-btn {
+    padding: 20px 14px;
+    font-size: 1.15rem;
 }
 
 .options {

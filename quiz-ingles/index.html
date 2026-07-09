@@ -9,11 +9,22 @@
 <body>
     <div class="app">
 
-        <!-- Ecrã Inicial -->
-        <section id="screen-start" class="screen active">
+        <!-- Ecrã Inicial: escolha de modo -->
+        <section id="screen-mode" class="screen active">
             <div class="card">
                 <h1 class="title">🇬🇧 Quiz de Inglês</h1>
                 <p class="tagline">Vamos ver o quanto você sabe de inglês!</p>
+                <p class="subtitle">Escolha o modo de jogo:</p>
+                <div class="level-buttons">
+                    <button class="btn btn-mode-sentence" data-mode="sentence">📝 Completar Frases</button>
+                    <button class="btn btn-mode-duel" data-mode="duel">⚡ Duelo Rápido</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ecrã de escolha de nível (modo Completar Frases) -->
+        <section id="screen-level" class="screen">
+            <div class="card">
                 <p class="subtitle">Escolha o nível de dificuldade:</p>
                 <div class="level-buttons">
                     <button class="btn btn-easy" data-level="facil">Fácil</button>
@@ -23,7 +34,7 @@
             </div>
         </section>
 
-        <!-- Ecrã de transição de nível -->
+        <!-- Ecrã de transição -->
         <section id="screen-transition" class="screen">
             <div class="card">
                 <h2 id="transition-phrase" class="transition-phrase"></h2>
@@ -56,7 +67,7 @@
                 <p id="final-message" class="final-message"></p>
                 <div class="end-buttons">
                     <button id="btn-replay" class="btn btn-start">Jogar Novamente</button>
-                    <button id="btn-change-level" class="btn btn-secondary">Escolher Outro Nível</button>
+                    <button id="btn-change-level" class="btn btn-secondary"></button>
                 </div>
             </div>
         </section>

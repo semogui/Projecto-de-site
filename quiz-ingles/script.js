@@ -1,4 +1,5 @@
-const QUESTION_TIME = 10;
+const SENTENCE_QUESTION_TIME = 10;
+const DUEL_QUESTION_TIME = 4;
 
 const LEVEL_INFO = {
     facil: {
@@ -14,6 +15,8 @@ const LEVEL_INFO = {
         phrase: "Só os melhores chegam até aqui. Encare!"
     }
 };
+
+const DUEL_PHRASE = "Duelo Rápido! Prepare os reflexos, o tempo é curtíssimo!";
 
 const QUESTIONS = {
     facil: [
@@ -54,8 +57,27 @@ const QUESTIONS = {
     ]
 };
 
+const DUEL_QUESTIONS = [
+    { sentence: "“House” significa:", options: ["Casa", "Carro"], answer: "Casa" },
+    { sentence: "Sinônimo de “Happy”:", options: ["Glad", "Sad"], answer: "Glad" },
+    { sentence: "“Correr” em inglês é:", options: ["Run", "Walk"], answer: "Run" },
+    { sentence: "“Book” significa:", options: ["Livro", "Mesa"], answer: "Livro" },
+    { sentence: "Sinônimo de “Big”:", options: ["Large", "Small"], answer: "Large" },
+    { sentence: "“Comer” em inglês é:", options: ["Eat", "Drink"], answer: "Eat" },
+    { sentence: "“Water” significa:", options: ["Água", "Fogo"], answer: "Água" },
+    { sentence: "“How are you?” significa:", options: ["Como você está?", "Onde você está?"], answer: "Como você está?" },
+    { sentence: "Sinônimo de “Fast”:", options: ["Quick", "Slow"], answer: "Quick" },
+    { sentence: "“Dog” significa:", options: ["Cachorro", "Gato"], answer: "Cachorro" },
+    { sentence: "“Dormir” em inglês é:", options: ["Sleep", "Wake"], answer: "Sleep" },
+    { sentence: "“Friend” significa:", options: ["Amigo", "Inimigo"], answer: "Amigo" },
+    { sentence: "Sinônimo de “Smart”:", options: ["Clever", "Dull"], answer: "Clever" },
+    { sentence: "“Thank you” significa:", options: ["Obrigado", "Desculpa"], answer: "Obrigado" },
+    { sentence: "“Trabalhar” em inglês é:", options: ["Work", "Play"], answer: "Work" }
+];
+
 const screens = {
-    start: document.getElementById("screen-start"),
+    mode: document.getElementById("screen-mode"),
+    level: document.getElementById("screen-level"),
     transition: document.getElementById("screen-transition"),
     game: document.getElementById("screen-game"),
     end: document.getElementById("screen-end")
@@ -75,11 +97,13 @@ const finalMessageEl = document.getElementById("final-message");
 const btnReplay = document.getElementById("btn-replay");
 const btnChangeLevel = document.getElementById("btn-change-level");
 
+let currentMode = null;
 let currentLevel = null;
 let currentQuestions = [];
 let currentIndex = 0;
 let score = 0;
-let timeLeft = QUESTION_TIME;
+let questionTime = SENTENCE_QUESTION_TIME;
+let timeLeft = questionTime;
 let timerInterval = null;
 let answered = false;
 
@@ -97,6 +121,17 @@ function shuffle(array) {
     return arr;
 }
 
+function selectMode(mode) {
+    currentMode = mode;
+    if (mode === "sentence") {
+        showScreen("level");
+    } else {
+        currentLevel = null;
+        transitionPhraseEl.textContent = DUEL_PHRASE;
+        showScreen("transition");
+    }
+}
+
 function startLevelSelection(level) {
     currentLevel = level;
     transitionPhraseEl.textContent = LEVEL_INFO[level].phrase;
@@ -104,7 +139,17 @@ function startLevelSelection(level) {
 }
 
 function beginGame() {
-    currentQuestions = shuffle(QUESTIONS[currentLevel]);
+    if (currentMode === "sentence") {
+        currentQuestions = shuffle(QUESTIONS[currentLevel]);
+        questionTime = SENTENCE_QUESTION_TIME;
+        optionsEl.classList.remove("duel-options");
+        sentenceEl.classList.remove("duel-prompt");
+    } else {
+        currentQuestions = shuffle(DUEL_QUESTIONS);
+        questionTime = DUEL_QUESTION_TIME;
+        optionsEl.classList.add("duel-options");
+        sentenceEl.classList.add("duel-prompt");
+    }
     currentIndex = 0;
     score = 0;
     showScreen("game");
@@ -119,7 +164,12 @@ function loadQuestion() {
     const question = currentQuestions[currentIndex];
     questionCounterEl.textContent = `Pergunta ${currentIndex + 1}/${currentQuestions.length}`;
     scoreDisplayEl.textContent = `Pontuação: ${score}`;
-    sentenceEl.innerHTML = question.sentence.replace("___", '<span class="blank">___</span>');
+
+    if (currentMode === "sentence") {
+        sentenceEl.innerHTML = question.sentence.replace("___", '<span class="blank">___</span>');
+    } else {
+        sentenceEl.textContent = question.sentence;
+    }
 
     optionsEl.innerHTML = "";
     shuffle(question.options).forEach(optionText => {
@@ -135,7 +185,7 @@ function loadQuestion() {
 
 function startTimer() {
     clearInterval(timerInterval);
-    timeLeft = QUESTION_TIME;
+    timeLeft = questionTime;
     updateTimerDisplay();
     timerInterval = setInterval(() => {
         timeLeft--;
@@ -152,9 +202,10 @@ function startTimer() {
 function updateTimerDisplay() {
     timerEl.textContent = timeLeft;
     timerEl.classList.remove("warning", "danger");
-    if (timeLeft <= 3) {
+    const ratio = timeLeft / questionTime;
+    if (ratio <= 0.3) {
         timerEl.classList.add("danger");
-    } else if (timeLeft <= 6) {
+    } else if (ratio <= 0.6) {
         timerEl.classList.add("warning");
     }
 }
@@ -197,14 +248,21 @@ function selectAnswer(selectedText, btnEl) {
         } else {
             endGame();
         }
-    }, 1500);
+    }, currentMode === "duel" ? 900 : 1500);
 }
 
 function endGame() {
     showScreen("end");
     const total = currentQuestions.length;
     endTitleEl.textContent = "Fim de Jogo!";
-    finalScoreEl.textContent = `Você acertou ${score} de ${total} perguntas (nível ${LEVEL_INFO[currentLevel].label})`;
+
+    if (currentMode === "sentence") {
+        finalScoreEl.textContent = `Você acertou ${score} de ${total} perguntas (nível ${LEVEL_INFO[currentLevel].label})`;
+        btnChangeLevel.textContent = "Escolher Outro Nível";
+    } else {
+        finalScoreEl.textContent = `Você acertou ${score} de ${total} rodadas no Duelo Rápido!`;
+        btnChangeLevel.textContent = "Voltar aos Modos";
+    }
 
     let message;
     const ratio = score / total;
@@ -220,7 +278,11 @@ function endGame() {
     finalMessageEl.textContent = message;
 }
 
-document.querySelectorAll(".level-buttons .btn").forEach(btn => {
+document.querySelectorAll("#screen-mode .level-buttons .btn").forEach(btn => {
+    btn.addEventListener("click", () => selectMode(btn.dataset.mode));
+});
+
+document.querySelectorAll("#screen-level .level-buttons .btn").forEach(btn => {
     btn.addEventListener("click", () => startLevelSelection(btn.dataset.level));
 });
 
@@ -230,5 +292,5 @@ btnReplay.addEventListener("click", beginGame);
 
 btnChangeLevel.addEventListener("click", () => {
     clearInterval(timerInterval);
-    showScreen("start");
+    showScreen(currentMode === "sentence" ? "level" : "mode");
 });
