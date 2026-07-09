@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Inglês - Complete a Frase</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+
+        <!-- Ecrã Inicial -->
+        <section id="screen-start" class="screen active">
+            <div class="card">
+                <h1 class="title">🇬🇧 Quiz de Inglês</h1>
+                <p class="tagline">Vamos ver o quanto você sabe de inglês!</p>
+                <p class="subtitle">Escolha o nível de dificuldade:</p>
+                <div class="level-buttons">
+                    <button class="btn btn-easy" data-level="facil">Fácil</button>
+                    <button class="btn btn-medium" data-level="intermediario">Intermediário</button>
+                    <button class="btn btn-hard" data-level="avancado">Avançado</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ecrã de transição de nível -->
+        <section id="screen-transition" class="screen">
+            <div class="card">
+                <h2 id="transition-phrase" class="transition-phrase"></h2>
+                <button id="btn-begin" class="btn btn-start">Começar!</button>
+            </div>
+        </section>
+
+        <!-- Ecrã do Jogo -->
+        <section id="screen-game" class="screen">
+            <div class="game-header">
+                <div class="progress-info">
+                    <span id="question-counter">Pergunta 1/10</span>
+                    <span id="score-display">Pontuação: 0</span>
+                </div>
+                <div id="timer" class="timer">10</div>
+            </div>
+
+            <div class="card question-card">
+                <p id="sentence" class="sentence"></p>
+                <div id="options" class="options"></div>
+                <div id="feedback" class="feedback"></div>
+            </div>
+        </section>
+
+        <!-- Ecrã Final -->
+        <section id="screen-end" class="screen">
+            <div class="card">
+                <h2 id="end-title" class="end-title"></h2>
+                <p id="final-score" class="final-score"></p>
+                <p id="final-message" class="final-message"></p>
+                <div class="end-buttons">
+                    <button id="btn-replay" class="btn btn-start">Jogar Novamente</button>
+                    <button id="btn-change-level" class="btn btn-secondary">Escolher Outro Nível</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

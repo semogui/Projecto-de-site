@@ -1,0 +1,287 @@
+:root {
+    --purple: #7b2ff7;
+    --pink: #f107a3;
+    --blue: #00c6ff;
+    --green: #00e676;
+    --yellow: #ffea00;
+    --orange: #ff9100;
+    --red: #ff1744;
+    --dark: #1a0b2e;
+    --card-bg: rgba(255, 255, 255, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--dark) 0%, #3a0ca3 45%, #7209b7 100%);
+    background-attachment: fixed;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.app {
+    width: 100%;
+    max-width: 640px;
+}
+
+.screen {
+    display: none;
+    animation: fadeIn 0.4s ease;
+}
+
+.screen.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 24px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Ecrã inicial ---------- */
+.title {
+    font-size: clamp(1.8rem, 6vw, 2.6rem);
+    background: linear-gradient(90deg, var(--pink), var(--blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 10px;
+}
+
+.tagline {
+    font-size: clamp(1.1rem, 4vw, 1.4rem);
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: #fff;
+}
+
+.subtitle {
+    font-size: 1rem;
+    opacity: 0.85;
+    margin-bottom: 20px;
+}
+
+.level-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.btn {
+    border: none;
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.btn:hover {
+    transform: translateY(-3px) scale(1.02);
+}
+
+.btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.btn-easy { background: linear-gradient(135deg, #00e676, #00b8d4); }
+.btn-medium { background: linear-gradient(135deg, #ffb300, #ff6d00); }
+.btn-hard { background: linear-gradient(135deg, #ff1744, #d500f9); }
+.btn-start { background: linear-gradient(135deg, var(--pink), var(--purple)); margin-top: 10px; }
+.btn-secondary { background: linear-gradient(135deg, #37474f, #263238); margin-top: 10px; }
+
+/* ---------- Transição ---------- */
+.transition-phrase {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    margin-bottom: 24px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--yellow), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ---------- Jogo ---------- */
+.game-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 0.95rem;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+.timer {
+    font-size: clamp(2.6rem, 12vw, 3.6rem);
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 20px rgba(0, 230, 118, 0.6);
+    line-height: 1;
+    transition: color 0.3s ease, text-shadow 0.3s ease, transform 0.2s ease;
+}
+
+.timer.warning {
+    color: var(--orange);
+    text-shadow: 0 0 24px rgba(255, 145, 0, 0.7);
+}
+
+.timer.danger {
+    color: var(--red);
+    text-shadow: 0 0 30px rgba(255, 23, 68, 0.9);
+    animation: pulse 0.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+.question-card {
+    text-align: left;
+}
+
+.sentence {
+    font-size: clamp(1.1rem, 4.5vw, 1.4rem);
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 22px;
+    text-align: center;
+}
+
+.blank {
+    display: inline-block;
+    min-width: 60px;
+    border-bottom: 3px solid var(--pink);
+    text-align: center;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.option-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    padding: 14px 10px;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.option-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.option-btn:disabled {
+    cursor: default;
+}
+
+.option-btn.correct {
+    background: linear-gradient(135deg, #00e676, #00c853);
+    border-color: #00e676;
+    color: #04281a;
+    animation: correctPop 0.35s ease;
+}
+
+.option-btn.wrong {
+    background: linear-gradient(135deg, #ff1744, #d50000);
+    border-color: #ff1744;
+    animation: shake 0.35s ease;
+}
+
+@keyframes correctPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+}
+
+.feedback {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 1.15rem;
+    font-weight: 800;
+    min-height: 28px;
+}
+
+.feedback.correct-text { color: var(--green); }
+.feedback.wrong-text { color: var(--red); }
+
+/* ---------- Ecrã final ---------- */
+.end-title {
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    margin-bottom: 14px;
+    background: linear-gradient(90deg, var(--blue), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.final-score {
+    font-size: clamp(1.3rem, 5vw, 1.6rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.final-message {
+    opacity: 0.85;
+    margin-bottom: 22px;
+}
+
+.end-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+@media (min-width: 480px) {
+    .level-buttons,
+    .end-buttons {
+        flex-direction: row;
+    }
+    .level-buttons .btn,
+    .end-buttons .btn {
+        flex: 1;
+    }
+}
