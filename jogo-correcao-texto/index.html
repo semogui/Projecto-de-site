@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Correção de Texto</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page">
+        <a class="back-link" href="../index.html">&larr; Voltar ao site</a>
+
+        <header class="game-header">
+            <h1>Jogo de Correção de Texto</h1>
+            <p class="subtitle">Arrasta as palavras certas para o lugar certo no texto. Cada nível corresponde a um nível de inglês.</p>
+        </header>
+
+        <nav class="level-bar" id="levelBar" aria-label="Escolher nível"></nav>
+
+        <section class="game-card">
+            <div class="game-stats">
+                <div class="stat">
+                    <span class="stat-label">Tentativas</span>
+                    <div class="attempts-dots" id="attemptsDots"></div>
+                    <span class="stat-value" id="attemptsValue">0 / 0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Palavras corrigidas</span>
+                    <span class="stat-value" id="progressValue">0 / 0</span>
+                </div>
+                <button class="btn btn-ghost" id="restartBtn" type="button">Recomeçar nível</button>
+            </div>
+
+            <div class="word-bank" id="wordBank" aria-label="Palavras corretas"></div>
+
+            <div class="text-passage" id="textPassage"></div>
+        </section>
+
+        <p class="hint">💡 Arrasta cada palavra do banco de palavras até ao espaço tracejado onde acreditas que ela pertence.</p>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-icon" id="modalIcon">🎉</div>
+            <h2 id="modalTitle">Muito bem!</h2>
+            <p id="modalMessage"></p>
+            <div class="modal-actions" id="modalActions"></div>
+        </div>
+    </div>
+
+    <div class="drag-ghost" id="dragGhost" hidden></div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
