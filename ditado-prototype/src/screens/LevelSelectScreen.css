@@ -1,0 +1,117 @@
+.tela-selecao {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.cartao-selecao {
+  width: min(620px, 100%);
+  background: var(--bg-cartao);
+  border: 1px solid var(--borda);
+  border-radius: 20px;
+  padding: 36px;
+  box-shadow: var(--sombra);
+}
+
+.rotulo-menu {
+  color: var(--acento-forte);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+
+.cartao-selecao h1 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.subtitulo {
+  color: var(--texto-fraco);
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+
+.grupo-selecao {
+  margin-bottom: 24px;
+}
+
+.grupo-selecao h2 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--texto-fraco);
+  margin-bottom: 12px;
+}
+
+.opcoes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.opcao {
+  flex: 1 1 140px;
+  background: var(--bg-elevado);
+  border: 1px solid var(--borda);
+  color: var(--texto);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 15px;
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+  text-align: left;
+}
+
+.opcao:hover {
+  border-color: var(--acento-forte);
+  transform: translateY(-1px);
+}
+
+.opcao-ativa {
+  border-color: var(--acento);
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.25), rgba(124, 92, 255, 0.08));
+  box-shadow: 0 0 0 1px var(--acento) inset;
+}
+
+.opcao-nivel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.opcao-nivel-titulo {
+  font-weight: 600;
+}
+
+.opcao-nivel-detalhe {
+  font-size: 12px;
+  color: var(--texto-fraco);
+}
+
+.botao-iniciar {
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, var(--acento), #5a3fe0);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 12px 24px rgba(124, 92, 255, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.botao-iniciar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px rgba(124, 92, 255, 0.45);
+}
+
+.nota-adaptativo {
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--texto-fraco);
+  text-align: center;
+}

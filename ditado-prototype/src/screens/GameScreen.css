@@ -1,0 +1,145 @@
+.tela-jogo {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px clamp(16px, 5vw, 64px);
+}
+
+.cabecalho-jogo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.progresso-jogo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 260px;
+  font-size: 13px;
+  color: var(--texto-fraco);
+}
+
+.barra-progresso {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-elevado);
+  border: 1px solid var(--borda);
+  overflow: hidden;
+}
+
+.barra-progresso-preenchimento {
+  height: 100%;
+  background: linear-gradient(90deg, var(--acento), var(--acento-forte));
+  transition: width 0.3s ease;
+}
+
+.badges-jogo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-nivel {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--bg-elevado);
+  border: 1px solid var(--borda);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--acento-forte);
+}
+
+.area-jogo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.indicador-audio {
+  text-align: center;
+  color: var(--texto-fraco);
+  font-size: 14px;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.indicador-audio-ativo {
+  color: var(--acento-forte);
+  font-weight: 600;
+}
+
+.mensagem-resultado {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+.mensagem-acerto {
+  color: var(--sucesso);
+  background: rgba(51, 209, 122, 0.12);
+}
+
+.mensagem-erro {
+  color: var(--erro);
+  background: rgba(255, 92, 114, 0.12);
+}
+
+.input-ditado {
+  width: 100%;
+  padding: 16px 18px;
+  font-size: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--borda);
+  background: var(--bg-elevado);
+  color: var(--texto);
+}
+
+.input-ditado:focus {
+  outline: none;
+  border-color: var(--acento);
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.25);
+}
+
+.input-ditado:disabled {
+  opacity: 0.6;
+}
+
+.acoes-jogo {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.botao-secundario {
+  flex: 1 1 200px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+  background: var(--bg-elevado);
+  color: var(--texto);
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.botao-secundario:hover:not(:disabled) {
+  border-color: var(--acento-forte);
+  transform: translateY(-1px);
+}
+
+.botao-secundario:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

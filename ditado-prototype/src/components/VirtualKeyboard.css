@@ -1,0 +1,83 @@
+.teclado-virtual {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--bg-elevado);
+  border: 1px solid var(--borda);
+  border-radius: 16px;
+  user-select: none;
+}
+
+.teclado-desabilitado {
+  opacity: 0.55;
+}
+
+.linha-teclado {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.espacador-meia {
+  flex: 0 0 18px;
+}
+
+.tecla {
+  flex: 1 1 0;
+  min-width: 28px;
+  max-width: 52px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--borda);
+  background: var(--bg-cartao);
+  color: var(--texto);
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.06s ease, background 0.1s ease, border-color 0.1s ease;
+}
+
+.tecla:hover:not(:disabled) {
+  border-color: var(--acento-forte);
+}
+
+.tecla:active:not(:disabled),
+.tecla-ativa {
+  transform: translateY(2px) scale(0.96);
+  background: var(--acento);
+  border-color: var(--acento);
+  color: white;
+}
+
+.tecla-especial {
+  max-width: 64px;
+  font-size: 16px;
+  color: var(--texto-fraco);
+}
+
+.tecla-shift-ativa {
+  background: rgba(124, 92, 255, 0.25);
+  border-color: var(--acento);
+  color: var(--acento-forte);
+}
+
+.tecla-simbolo {
+  max-width: 44px;
+  color: var(--texto-fraco);
+}
+
+.tecla-espaco {
+  flex: 4 1 0;
+  max-width: none;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--texto-fraco);
+}
+
+.tecla:disabled {
+  cursor: not-allowed;
+}

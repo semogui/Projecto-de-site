@@ -1,0 +1,42 @@
+.feedback-caracteres {
+  font-family: 'Consolas', ui-monospace, monospace;
+  font-size: 26px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  padding: 20px 24px;
+  background: var(--bg-elevado);
+  border: 1px solid var(--borda);
+  border-radius: 14px;
+  min-height: 76px;
+  word-break: break-word;
+}
+
+.char {
+  color: var(--texto-fraco);
+  white-space: pre;
+}
+
+.char-certo {
+  color: var(--sucesso);
+}
+
+.char-errado {
+  color: var(--erro);
+  text-decoration: underline wavy var(--erro);
+}
+
+.char-excedente {
+  color: var(--erro);
+  opacity: 0.6;
+}
+
+.char-cursor {
+  border-left: 2px solid var(--acento-forte);
+  animation: piscar 1s step-start infinite;
+}
+
+@keyframes piscar {
+  50% {
+    border-color: transparent;
+  }
+}
