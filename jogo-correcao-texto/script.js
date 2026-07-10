@@ -6,7 +6,11 @@
     const levelBar = document.getElementById('levelBar');
     const wordBank = document.getElementById('wordBank');
     const textPassage = document.getElementById('textPassage');
-    const attemptsDots = document.getElementById('attemptsDots');
+    const candleWax = document.getElementById('candleWax');
+    const flame = document.getElementById('flame');
+    const flameGlow = document.getElementById('flameGlow');
+    const windLines = document.getElementById('windLines');
+    const smoke = document.getElementById('smoke');
     const attemptsValue = document.getElementById('attemptsValue');
     const progressValue = document.getElementById('progressValue');
     const restartBtn = document.getElementById('restartBtn');
@@ -17,6 +21,9 @@
     const modalActions = document.getElementById('modalActions');
     const dragGhost = document.getElementById('dragGhost');
 
+    const CANDLE_MAX_HEIGHT = 78;
+    const CANDLE_MIN_HEIGHT = 14;
+
     let currentLevelIndex = 0;
     let attemptsLeft = 0;
     let totalAttempts = 0;
@@ -24,6 +31,7 @@
     let blanksSolved = 0;
     let gameOver = false;
     let dragState = null; // { chip, blanks[] }
+    let gustTimeout = null;
 
     function loadProgress() {
         try {
@@ -71,7 +79,16 @@
         buildLevel(LEVELS[index]);
     }
 
+    function resetCandle() {
+        clearTimeout(gustTimeout);
+        flame.classList.remove('gust', 'out');
+        flameGlow.classList.remove('out');
+        smoke.classList.remove('rising');
+        windLines.classList.remove('gusting');
+    }
+
     function buildLevel(level) {
+        resetCandle();
         textPassage.innerHTML = '';
         wordBank.innerHTML = '';
 
@@ -117,12 +134,33 @@
         attemptsValue.textContent = attemptsLeft + ' / ' + totalAttempts;
         progressValue.textContent = blanksSolved + ' / ' + totalBlanks;
 
-        attemptsDots.innerHTML = '';
-        for (let i = 0; i < totalAttempts; i++) {
-            const dot = document.createElement('span');
-            dot.className = 'dot' + (i < attemptsLeft ? '' : ' used');
-            attemptsDots.appendChild(dot);
-        }
+        const ratio = totalAttempts > 0 ? attemptsLeft / totalAttempts : 0;
+        const height = CANDLE_MIN_HEIGHT + ratio * (CANDLE_MAX_HEIGHT - CANDLE_MIN_HEIGHT);
+        candleWax.style.height = height + 'px';
+    }
+
+    function triggerGust() {
+        clearTimeout(gustTimeout);
+        windLines.classList.remove('gusting');
+        flame.classList.remove('gust');
+        void windLines.offsetWidth; // restart CSS animations
+        windLines.classList.add('gusting');
+        flame.classList.add('gust');
+        gustTimeout = setTimeout(() => {
+            windLines.classList.remove('gusting');
+            flame.classList.remove('gust');
+        }, 650);
+    }
+
+    function extinguishFlame() {
+        clearTimeout(gustTimeout);
+        windLines.classList.remove('gusting');
+        flame.classList.remove('gust');
+        flame.classList.add('out');
+        flameGlow.classList.add('out');
+        smoke.classList.remove('rising');
+        void smoke.offsetWidth; // restart CSS animation
+        smoke.classList.add('rising');
     }
 
     function onChipPointerDown(event) {
@@ -195,6 +233,7 @@
         } else {
             blank.classList.add('shake');
             setTimeout(() => blank.classList.remove('shake'), 350);
+            triggerGust();
         }
 
         updateStats();
@@ -202,7 +241,9 @@
         if (blanksSolved === totalBlanks) {
             handleWin();
         } else if (attemptsLeft <= 0) {
-            handleLose();
+            gameOver = true;
+            extinguishFlame();
+            setTimeout(handleLose, 700);
         }
     }
 
@@ -217,8 +258,8 @@
 
         modalIcon.textContent = '🎉';
         modalTitle.textContent = 'Texto corrigido!';
-        modalMessage.textContent = 'Completaste o nível ' + level.id + ' com ' + attemptsLeft + ' tentativa(s) sobrando'
-            + (errors > 0 ? ' e ' + errors + ' erro(s) pelo caminho.' : ', sem erros!');
+        modalMessage.textContent = 'Completaste o nível ' + level.id + ' com a vela ainda acesa'
+            + (errors > 0 ? ', apesar de ' + errors + ' rajada(s) de vento pelo caminho.' : ' e sem nenhuma rajada de vento!');
 
         modalActions.innerHTML = '';
         modalActions.appendChild(makeButton('Jogar novamente', 'btn-ghost', () => loadLevel(currentLevelIndex)));
@@ -236,9 +277,9 @@
             }
         });
 
-        modalIcon.textContent = '💡';
-        modalTitle.textContent = 'Sem mais tentativas';
-        modalMessage.textContent = 'Corrigiste ' + blanksSolved + ' de ' + totalBlanks + ' palavras. As respostas corretas estão marcadas a vermelho no texto.';
+        modalIcon.textContent = '🕯️';
+        modalTitle.textContent = 'A vela apagou-se!';
+        modalMessage.textContent = 'Corrigiste ' + blanksSolved + ' de ' + totalBlanks + ' palavras antes de o vento apagar a chama. As respostas corretas estão marcadas a vermelho no texto.';
 
         modalActions.innerHTML = '';
         modalActions.appendChild(makeButton('Tentar novamente', 'btn-primary', () => loadLevel(currentLevelIndex)));

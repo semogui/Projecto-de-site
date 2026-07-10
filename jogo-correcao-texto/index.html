@@ -19,10 +19,28 @@
 
         <section class="game-card">
             <div class="game-stats">
-                <div class="stat">
-                    <span class="stat-label">Tentativas</span>
-                    <div class="attempts-dots" id="attemptsDots"></div>
-                    <span class="stat-value" id="attemptsValue">0 / 0</span>
+                <div class="stat stat-candle">
+                    <span class="stat-label">Tempo restante</span>
+                    <div class="candle-scene" id="candleScene">
+                        <div class="wind-lines" id="windLines">
+                            <span class="wind-line"></span>
+                            <span class="wind-line"></span>
+                            <span class="wind-line"></span>
+                        </div>
+                        <div class="candle">
+                            <div class="wax" id="candleWax">
+                                <div class="wax-drip"></div>
+                                <div class="flame-glow" id="flameGlow"></div>
+                                <div class="flame" id="flame">
+                                    <div class="flame-inner"></div>
+                                </div>
+                                <div class="smoke" id="smoke"></div>
+                                <div class="wick"></div>
+                            </div>
+                        </div>
+                        <div class="candle-holder"></div>
+                    </div>
+                    <span class="sr-only" id="attemptsValue">0 / 0</span>
                 </div>
                 <div class="stat">
                     <span class="stat-label">Palavras corrigidas</span>
