@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destrava+ · Ditado</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Tela 1: seleção de nível (idioma vem da organização, não é escolhido aqui) -->
+  <section id="tela-selecao" class="tela">
+    <div class="cartao-selecao">
+      <p class="rotulo-menu">Menu · Ditado</p>
+      <h1>Escolhe o teu nível</h1>
+      <p class="subtitulo">
+        Olá, <span id="selecao-nome"></span>. O teu nível atual na plataforma é
+        <strong id="selecao-nivel-atual"></strong>, mas podes ajustar antes de começar.
+      </p>
+
+      <section class="grupo-selecao">
+        <h2>Idioma</h2>
+        <div id="selecao-idioma-opcoes" class="opcoes"></div>
+        <div id="selecao-idioma-fixo" class="idioma-fixo" hidden>
+          <span class="idioma-fixo-nome" id="selecao-idioma-fixo-nome"></span>
+          <span class="idioma-fixo-nota">definido pela tua organização</span>
+        </div>
+      </section>
+
+      <section class="grupo-selecao">
+        <h2>Nível</h2>
+        <div id="selecao-nivel-opcoes" class="opcoes"></div>
+      </section>
+
+      <button type="button" id="botao-comecar" class="botao-iniciar">Começar ditado</button>
+
+      <p class="nota-adaptativo">
+        O nível ajusta-se automaticamente durante o jogo: 3 acertos seguidos sobem de nível, 2 erros seguidos
+        descem.
+      </p>
+    </div>
+  </section>
+
+  <!-- Tela 2: jogo -->
+  <section id="tela-jogo" class="tela tela-jogo" hidden>
+    <header class="cabecalho-jogo">
+      <div class="progresso-jogo">
+        <span id="jogo-contador-frase"></span>
+        <div class="barra-progresso">
+          <div id="jogo-progresso-preenchimento" class="barra-progresso-preenchimento"></div>
+        </div>
+      </div>
+      <div class="badges-jogo">
+        <span id="jogo-badge-nivel" class="badge-nivel"></span>
+        <div class="streak-counter" id="jogo-streak">
+          <span class="streak-icone">✨</span>
+          <span class="streak-valor" id="jogo-streak-valor">0</span>
+          <span class="streak-rotulo">streak</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="jogo-barra-tempo" class="barra-tempo"></div>
+
+    <main class="area-jogo">
+      <div id="jogo-indicador-audio" class="indicador-audio">
+        🎧 Ouve a frase e escreve exatamente o que ouviste
+      </div>
+
+      <div id="jogo-feedback" class="feedback-caracteres feedback-vazio">A aguardar a tua escrita…</div>
+
+      <p id="jogo-mensagem-resultado" class="mensagem-resultado" hidden></p>
+
+      <input
+        type="text"
+        id="jogo-input"
+        class="input-ditado"
+        placeholder="Escreve aqui o que ouviste…"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+
+      <div class="acoes-jogo">
+        <button type="button" id="jogo-botao-repetir" class="botao-secundario">🔁 Repetir áudio</button>
+        <button type="button" id="jogo-botao-desistir" class="botao-secundario">Confirmar / pular frase</button>
+      </div>
+
+      <div id="teclado-virtual" class="teclado-virtual"></div>
+    </main>
+  </section>
+
+  <!-- Tela 3: resultado final -->
+  <section id="tela-resultado" class="tela" hidden>
+    <div class="cartao-resultado">
+      <p class="rotulo-menu">Ditado concluído</p>
+      <h1 id="resultado-titulo"></h1>
+
+      <div class="grelha-estatisticas">
+        <div class="estatistica">
+          <span class="estatistica-valor estatistica-sucesso" id="resultado-acertos"></span>
+          <span class="estatistica-rotulo">Acertos</span>
+        </div>
+        <div class="estatistica">
+          <span class="estatistica-valor estatistica-erro" id="resultado-erros"></span>
+          <span class="estatistica-rotulo">Erros</span>
+        </div>
+        <div class="estatistica">
+          <span class="estatistica-valor" id="resultado-precisao"></span>
+          <span class="estatistica-rotulo">Precisão</span>
+        </div>
+        <div class="estatistica">
+          <span class="estatistica-valor" id="resultado-tempo-medio"></span>
+          <span class="estatistica-rotulo">Tempo médio/frase</span>
+        </div>
+        <div class="estatistica">
+          <span class="estatistica-valor" id="resultado-streak"></span>
+          <span class="estatistica-rotulo">Melhor streak</span>
+        </div>
+        <div class="estatistica">
+          <span class="estatistica-valor estatistica-xp" id="resultado-pontos"></span>
+          <span class="estatistica-rotulo">Pontos ganhos</span>
+        </div>
+      </div>
+
+      <p class="estado-envio" id="resultado-estado-envio">A guardar a tua pontuação…</p>
+
+      <button type="button" id="botao-jogar-novamente" class="botao-iniciar">Jogar novamente</button>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
