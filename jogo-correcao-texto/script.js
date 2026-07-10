@@ -1,7 +1,21 @@
 (function () {
     'use strict';
 
-    const STORAGE_KEY = 'text-correction-game-progress';
+    /* =========================================================
+     * Configuração do "superadmin" — único ponto para ajustar as
+     * regras de progressão e a dificuldade do jogo. Só quem edita
+     * este ficheiro pode alterar estes valores.
+     * ========================================================= */
+    const SUPERADMIN_CONFIG = {
+        exercisesToAdvance: 30,     // exercícios (níveis completados) para desbloquear o nível seguinte
+        timedFromLevelIndex: 2,     // a partir daqui (0=A1,1=A2,2=B1,...) a vela arde em tempo real
+        graceSeconds: 60,           // segundos de espera antes de a vela começar a derreter
+        secondsPerBlank: [null, null, 9, 8, 7, 6], // "combustível" em segundos por palavra, por nível (A1/A2 não usam)
+        comboWindowMs: 3000,        // janela para dois acertos seguidos contarem como combo
+        comboBoostRatio: 0.12       // fração do tempo total devolvida à vela por combo
+    };
+
+    const STORAGE_KEY = 'text-correction-game-progress-v2';
 
     const levelBar = document.getElementById('levelBar');
     const wordBank = document.getElementById('wordBank');
@@ -11,6 +25,8 @@
     const flameGlow = document.getElementById('flameGlow');
     const windLines = document.getElementById('windLines');
     const smoke = document.getElementById('smoke');
+    const comboBadge = document.getElementById('comboBadge');
+    const candlePhase = document.getElementById('candlePhase');
     const attemptsValue = document.getElementById('attemptsValue');
     const progressValue = document.getElementById('progressValue');
     const restartBtn = document.getElementById('restartBtn');
@@ -32,6 +48,14 @@
     let gameOver = false;
     let dragState = null; // { chip, blanks[] }
     let gustTimeout = null;
+    let comboTimeout = null;
+
+    let isTimedLevel = false;
+    let levelStartTime = 0;
+    let totalBurnSeconds = 0;
+    let bonusSeconds = 0;
+    let lastCorrectAt = 0;
+    let timerHandle = null;
 
     function loadProgress() {
         try {
@@ -41,10 +65,20 @@
         }
     }
 
-    function saveProgress(levelId) {
+    function getLevelCount(levelId) {
+        return loadProgress()[levelId] || 0;
+    }
+
+    function saveLevelCompletion(levelId) {
         const progress = loadProgress();
-        progress[levelId] = true;
+        progress[levelId] = (progress[levelId] || 0) + 1;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        return progress[levelId];
+    }
+
+    function isLevelUnlocked(index) {
+        if (index === 0) return true;
+        return getLevelCount(LEVELS[index - 1].id) >= SUPERADMIN_CONFIG.exercisesToAdvance;
     }
 
     function shuffle(array) {
@@ -57,38 +91,67 @@
     }
 
     function renderLevelBar() {
-        const progress = loadProgress();
         levelBar.innerHTML = '';
         LEVELS.forEach((level, index) => {
+            const unlocked = isLevelUnlocked(index);
+            const count = getLevelCount(level.id);
+            const mastered = count >= SUPERADMIN_CONFIG.exercisesToAdvance;
+
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'level-btn' + (index === currentLevelIndex ? ' active' : '');
-            btn.innerHTML = level.id + (progress[level.id] ? ' <span class="check">✓</span>' : '');
-            btn.title = level.name + ' — ' + level.description;
-            btn.addEventListener('click', () => loadLevel(index));
+            btn.className = 'level-btn'
+                + (index === currentLevelIndex ? ' active' : '')
+                + (unlocked ? '' : ' locked');
+            btn.disabled = !unlocked;
+
+            const badge = mastered ? ' <span class="check">✓</span>' : (!unlocked ? ' <span class="check">🔒</span>' : '');
+            const progressLabel = unlocked
+                ? Math.min(count, SUPERADMIN_CONFIG.exercisesToAdvance) + '/' + SUPERADMIN_CONFIG.exercisesToAdvance
+                : 'bloqueado';
+            btn.innerHTML = level.id + badge + '<small class="level-progress">' + progressLabel + '</small>';
+
+            btn.title = unlocked
+                ? level.name + ' — ' + level.description
+                : 'Completa ' + SUPERADMIN_CONFIG.exercisesToAdvance + ' exercícios em ' + LEVELS[index - 1].id + ' para desbloquear.';
+
+            if (unlocked) {
+                btn.addEventListener('click', () => loadLevel(index));
+            }
             levelBar.appendChild(btn);
         });
     }
 
     function loadLevel(index) {
+        if (!isLevelUnlocked(index)) return;
         currentLevelIndex = index;
         gameOver = false;
         blanksSolved = 0;
         closeModal();
         renderLevelBar();
-        buildLevel(LEVELS[index]);
+        buildLevel(LEVELS[index], index);
+    }
+
+    function clearTimer() {
+        if (timerHandle) {
+            clearInterval(timerHandle);
+            timerHandle = null;
+        }
     }
 
     function resetCandle() {
         clearTimeout(gustTimeout);
-        flame.classList.remove('gust', 'out');
+        clearTimeout(comboTimeout);
+        flame.classList.remove('gust', 'out', 'boost');
         flameGlow.classList.remove('out');
         smoke.classList.remove('rising');
         windLines.classList.remove('gusting');
+        comboBadge.classList.remove('show');
+        candlePhase.textContent = '';
     }
 
-    function buildLevel(level) {
+    function buildLevel(level, index) {
         resetCandle();
+        clearTimer();
         textPassage.innerHTML = '';
         wordBank.innerHTML = '';
 
@@ -115,6 +178,22 @@
         totalBlanks = answers.length;
         totalAttempts = totalBlanks * 2;
         attemptsLeft = totalAttempts;
+        blanksSolved = 0;
+
+        isTimedLevel = index >= SUPERADMIN_CONFIG.timedFromLevelIndex;
+        bonusSeconds = 0;
+        lastCorrectAt = 0;
+
+        if (isTimedLevel) {
+            const perBlank = SUPERADMIN_CONFIG.secondsPerBlank[index] || 6;
+            totalBurnSeconds = totalBlanks * perBlank;
+            levelStartTime = Date.now();
+            candleWax.style.height = CANDLE_MAX_HEIGHT + 'px';
+            timerHandle = setInterval(tickTimer, 150);
+            tickTimer();
+        } else {
+            totalBurnSeconds = 0;
+        }
 
         const shuffled = shuffle(answers);
         shuffled.forEach((word, i) => {
@@ -130,13 +209,45 @@
         updateStats();
     }
 
-    function updateStats() {
-        attemptsValue.textContent = attemptsLeft + ' / ' + totalAttempts;
-        progressValue.textContent = blanksSolved + ' / ' + totalBlanks;
+    function tickTimer() {
+        if (gameOver) return;
+        const elapsed = (Date.now() - levelStartTime) / 1000;
 
-        const ratio = totalAttempts > 0 ? attemptsLeft / totalAttempts : 0;
+        if (elapsed < SUPERADMIN_CONFIG.graceSeconds) {
+            candleWax.style.height = CANDLE_MAX_HEIGHT + 'px';
+            const remainingGrace = Math.ceil(SUPERADMIN_CONFIG.graceSeconds - elapsed);
+            candlePhase.textContent = '🕒 ' + remainingGrace + 's para pensar';
+            attemptsValue.textContent = 'Tempo de espera: ' + remainingGrace + 's';
+            return;
+        }
+
+        const burnElapsed = elapsed - SUPERADMIN_CONFIG.graceSeconds;
+        const effectiveTotal = totalBurnSeconds + bonusSeconds;
+        const ratio = effectiveTotal > 0 ? Math.max(0, 1 - burnElapsed / effectiveTotal) : 0;
         const height = CANDLE_MIN_HEIGHT + ratio * (CANDLE_MAX_HEIGHT - CANDLE_MIN_HEIGHT);
         candleWax.style.height = height + 'px';
+
+        const secondsLeft = Math.max(0, Math.ceil(effectiveTotal - burnElapsed));
+        candlePhase.textContent = ratio > 0 ? '🔥 a vela está a arder!' : '';
+        attemptsValue.textContent = 'Tempo restante: ' + secondsLeft + 's';
+
+        if (ratio <= 0) {
+            gameOver = true;
+            clearTimer();
+            extinguishFlame();
+            setTimeout(handleLose, 700);
+        }
+    }
+
+    function updateStats() {
+        progressValue.textContent = blanksSolved + ' / ' + totalBlanks;
+
+        if (!isTimedLevel) {
+            attemptsValue.textContent = attemptsLeft + ' / ' + totalAttempts;
+            const ratio = totalAttempts > 0 ? attemptsLeft / totalAttempts : 0;
+            const height = CANDLE_MIN_HEIGHT + ratio * (CANDLE_MAX_HEIGHT - CANDLE_MIN_HEIGHT);
+            candleWax.style.height = height + 'px';
+        }
     }
 
     function triggerGust() {
@@ -152,6 +263,20 @@
         }, 650);
     }
 
+    function triggerComboBoost() {
+        bonusSeconds += totalBurnSeconds * SUPERADMIN_CONFIG.comboBoostRatio;
+
+        flame.classList.remove('boost');
+        void flame.offsetWidth; // restart CSS animation
+        flame.classList.add('boost');
+        comboBadge.classList.remove('show');
+        void comboBadge.offsetWidth; // restart CSS animation
+        comboBadge.classList.add('show');
+
+        clearTimeout(comboTimeout);
+        comboTimeout = setTimeout(() => flame.classList.remove('boost'), 650);
+    }
+
     function extinguishFlame() {
         clearTimeout(gustTimeout);
         windLines.classList.remove('gusting');
@@ -161,6 +286,7 @@
         smoke.classList.remove('rising');
         void smoke.offsetWidth; // restart CSS animation
         smoke.classList.add('rising');
+        candlePhase.textContent = '';
     }
 
     function onChipPointerDown(event) {
@@ -222,7 +348,9 @@
     }
 
     function handleDrop(chip, blank) {
-        attemptsLeft -= 1;
+        if (!isTimedLevel) {
+            attemptsLeft -= 1;
+        }
 
         const isCorrect = chip.dataset.word.trim().toLowerCase() === blank.dataset.answer.trim().toLowerCase();
 
@@ -230,17 +358,26 @@
             blank.classList.add('correct');
             chip.classList.add('used');
             blanksSolved += 1;
+
+            if (isTimedLevel) {
+                const now = Date.now();
+                if (lastCorrectAt && (now - lastCorrectAt) <= SUPERADMIN_CONFIG.comboWindowMs) {
+                    triggerComboBoost();
+                }
+                lastCorrectAt = now;
+            }
         } else {
             blank.classList.add('shake');
             setTimeout(() => blank.classList.remove('shake'), 350);
             triggerGust();
+            lastCorrectAt = 0; // uma tentativa errada quebra o combo
         }
 
         updateStats();
 
         if (blanksSolved === totalBlanks) {
             handleWin();
-        } else if (attemptsLeft <= 0) {
+        } else if (!isTimedLevel && attemptsLeft <= 0) {
             gameOver = true;
             extinguishFlame();
             setTimeout(handleLose, 700);
@@ -249,21 +386,38 @@
 
     function handleWin() {
         gameOver = true;
+        clearTimer();
+
         const level = LEVELS[currentLevelIndex];
-        saveProgress(level.id);
+        const countBefore = getLevelCount(level.id);
+        const countAfter = saveLevelCompletion(level.id);
         renderLevelBar();
 
-        const used = totalAttempts - attemptsLeft;
-        const errors = used - totalBlanks;
+        const justUnlockedNext = countBefore < SUPERADMIN_CONFIG.exercisesToAdvance
+            && countAfter >= SUPERADMIN_CONFIG.exercisesToAdvance
+            && currentLevelIndex < LEVELS.length - 1;
 
         modalIcon.textContent = '🎉';
         modalTitle.textContent = 'Texto corrigido!';
-        modalMessage.textContent = 'Completaste o nível ' + level.id + ' com a vela ainda acesa'
-            + (errors > 0 ? ', apesar de ' + errors + ' rajada(s) de vento pelo caminho.' : ' e sem nenhuma rajada de vento!');
+
+        let message;
+        if (isTimedLevel) {
+            message = 'Completaste o nível ' + level.id + ' com a vela ainda acesa!';
+        } else {
+            const used = totalAttempts - attemptsLeft;
+            const errors = used - totalBlanks;
+            message = 'Completaste o nível ' + level.id + ' com a vela ainda acesa'
+                + (errors > 0 ? ', apesar de ' + errors + ' rajada(s) de vento pelo caminho.' : ' e sem nenhuma rajada de vento!');
+        }
+        message += ' (' + Math.min(countAfter, SUPERADMIN_CONFIG.exercisesToAdvance) + '/' + SUPERADMIN_CONFIG.exercisesToAdvance + ' exercícios neste nível)';
+        if (justUnlockedNext) {
+            message += ' 🔓 Desbloqueaste o nível ' + LEVELS[currentLevelIndex + 1].id + '!';
+        }
+        modalMessage.textContent = message;
 
         modalActions.innerHTML = '';
         modalActions.appendChild(makeButton('Jogar novamente', 'btn-ghost', () => loadLevel(currentLevelIndex)));
-        if (currentLevelIndex < LEVELS.length - 1) {
+        if (currentLevelIndex < LEVELS.length - 1 && isLevelUnlocked(currentLevelIndex + 1)) {
             modalActions.appendChild(makeButton('Próximo nível →', 'btn-primary', () => loadLevel(currentLevelIndex + 1)));
         }
         openModal();
@@ -271,6 +425,7 @@
 
     function handleLose() {
         gameOver = true;
+        clearTimer();
         document.querySelectorAll('.blank').forEach((blank) => {
             if (!blank.classList.contains('correct')) {
                 blank.classList.add('revealed');
@@ -279,7 +434,9 @@
 
         modalIcon.textContent = '🕯️';
         modalTitle.textContent = 'A vela apagou-se!';
-        modalMessage.textContent = 'Corrigiste ' + blanksSolved + ' de ' + totalBlanks + ' palavras antes de o vento apagar a chama. As respostas corretas estão marcadas a vermelho no texto.';
+        modalMessage.textContent = isTimedLevel
+            ? 'Corrigiste ' + blanksSolved + ' de ' + totalBlanks + ' palavras antes de o tempo se esgotar. As respostas corretas estão marcadas a vermelho no texto.'
+            : 'Corrigiste ' + blanksSolved + ' de ' + totalBlanks + ' palavras antes de o vento apagar a chama. As respostas corretas estão marcadas a vermelho no texto.';
 
         modalActions.innerHTML = '';
         modalActions.appendChild(makeButton('Tentar novamente', 'btn-primary', () => loadLevel(currentLevelIndex)));

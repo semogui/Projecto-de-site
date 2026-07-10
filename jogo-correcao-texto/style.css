@@ -72,12 +72,17 @@ body {
 }
 
 .level-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
     border: none;
-    border-radius: 999px;
-    padding: 10px 18px;
+    border-radius: 16px;
+    padding: 8px 16px;
     background: rgba(255, 255, 255, 0.75);
     color: var(--ink);
     font-weight: 700;
+    line-height: 1.15;
     cursor: pointer;
     transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
@@ -93,6 +98,21 @@ body {
 }
 .level-btn .check {
     margin-left: 6px;
+}
+.level-btn.locked {
+    opacity: 0.55;
+    filter: grayscale(0.5);
+    cursor: not-allowed;
+}
+.level-btn.locked:hover {
+    transform: none;
+    background: rgba(255, 255, 255, 0.75);
+}
+.level-btn .level-progress {
+    font-size: 0.62rem;
+    font-weight: 700;
+    opacity: 0.85;
+    letter-spacing: 0.02em;
 }
 
 .game-card {
@@ -150,9 +170,46 @@ body {
     position: relative;
     width: 90px;
     height: 96px;
+    margin-top: 22px;
     display: flex;
     align-items: flex-end;
     justify-content: center;
+}
+
+.candle-phase {
+    display: block;
+    min-height: 14px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+}
+
+.combo-badge {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%) translateY(6px) scale(0.7);
+    background: linear-gradient(135deg, #ffd76a, #ff9f43);
+    color: #5a3200;
+    font-weight: 800;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    padding: 3px 10px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 4px 10px rgba(255, 159, 67, 0.5);
+    z-index: 2;
+}
+.combo-badge.show {
+    animation: combo-pop 1s ease forwards;
+}
+@keyframes combo-pop {
+    0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.7); }
+    25% { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1.05); }
+    70% { opacity: 1; transform: translateX(-50%) translateY(-16px) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-28px) scale(0.95); }
 }
 
 .wind-lines {
@@ -279,6 +336,15 @@ body {
     45% { transform: translateX(-15%) rotate(78deg) scale(0.55, 0.4); opacity: 0.55; }
     65% { transform: translateX(-35%) rotate(45deg) scale(0.8, 0.6); opacity: 0.8; }
     100% { transform: translateX(-50%) rotate(-2deg) scale(1, 1); opacity: 1; }
+}
+
+.flame.boost {
+    animation: flame-boost 0.6s ease;
+}
+@keyframes flame-boost {
+    0% { transform: translateX(-50%) scale(1, 1); filter: drop-shadow(0 0 6px rgba(255, 138, 31, 0.6)); }
+    40% { transform: translateX(-50%) scale(1.45, 1.55); filter: drop-shadow(0 0 20px rgba(255, 205, 90, 0.95)); }
+    100% { transform: translateX(-50%) scale(1, 1); filter: drop-shadow(0 0 6px rgba(255, 138, 31, 0.6)); }
 }
 
 .flame.out {
