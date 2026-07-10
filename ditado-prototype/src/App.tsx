@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Idioma, Nivel, ResultadoFinal } from './types'
 import { carregarPerfilAluno } from './data/perfilAluno'
+import { carregarIdiomasDaOrganizacao } from './data/organizacao'
 import { LevelSelectScreen } from './screens/LevelSelectScreen'
 import { GameScreen } from './screens/GameScreen'
 import { ResultScreen } from './screens/ResultScreen'
@@ -14,6 +15,7 @@ type Tela =
 
 function App() {
   const perfil = carregarPerfilAluno()
+  const idiomasDisponiveis = carregarIdiomasDaOrganizacao(perfil.organizationId)
   const [tela, setTela] = useState<Tela>({ nome: 'selecao' })
 
   if (tela.nome === 'jogo') {
@@ -40,6 +42,7 @@ function App() {
   return (
     <LevelSelectScreen
       perfil={perfil}
+      idiomasDisponiveis={idiomasDisponiveis}
       onIniciar={(idioma, nivel) => setTela({ nome: 'jogo', idioma, nivel })}
     />
   )

@@ -6,18 +6,20 @@ import './LevelSelectScreen.css'
 
 interface Props {
   perfil: PerfilAluno
+  idiomasDisponiveis: Idioma[]
   onIniciar: (idioma: Idioma, nivel: Nivel) => void
 }
 
-export function LevelSelectScreen({ perfil, onIniciar }: Props) {
-  const [idioma, setIdioma] = useState<Idioma>('en')
+export function LevelSelectScreen({ perfil, idiomasDisponiveis, onIniciar }: Props) {
+  const opcoesIdioma = IDIOMAS.filter((opcao) => idiomasDisponiveis.includes(opcao.valor))
+  const [idioma, setIdioma] = useState<Idioma>(idiomasDisponiveis[0])
   const [nivel, setNivel] = useState<Nivel>(perfil.nivelAluno)
 
   return (
     <div className="tela-selecao">
       <div className="cartao-selecao">
         <p className="rotulo-menu">Menu · Ditado</p>
-        <h1>Escolhe o teu desafio</h1>
+        <h1>Escolhe o teu nível</h1>
         <p className="subtitulo">
           Olá, {perfil.nome}. O teu nível atual na plataforma é{' '}
           <strong>{NIVEL_CONFIGS[perfil.nivelAluno].label}</strong>, mas podes ajustar antes de começar.
@@ -25,18 +27,25 @@ export function LevelSelectScreen({ perfil, onIniciar }: Props) {
 
         <section className="grupo-selecao">
           <h2>Idioma</h2>
-          <div className="opcoes">
-            {IDIOMAS.map((opcao) => (
-              <button
-                key={opcao.valor}
-                type="button"
-                className={`opcao ${idioma === opcao.valor ? 'opcao-ativa' : ''}`}
-                onClick={() => setIdioma(opcao.valor)}
-              >
-                {opcao.label}
-              </button>
-            ))}
-          </div>
+          {opcoesIdioma.length > 1 ? (
+            <div className="opcoes">
+              {opcoesIdioma.map((opcao) => (
+                <button
+                  key={opcao.valor}
+                  type="button"
+                  className={`opcao ${idioma === opcao.valor ? 'opcao-ativa' : ''}`}
+                  onClick={() => setIdioma(opcao.valor)}
+                >
+                  {opcao.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="idioma-fixo">
+              <span className="idioma-fixo-nome">{opcoesIdioma[0]?.label}</span>
+              <span className="idioma-fixo-nota">definido pela tua organização</span>
+            </div>
+          )}
         </section>
 
         <section className="grupo-selecao">

@@ -5,27 +5,31 @@ interface Props {
   digitado: string
 }
 
+/**
+ * Mostra apenas o que o aluno já escreveu, comparado carácter a carácter
+ * com a frase ouvida. Nunca revela a frase esperada com antecedência —
+ * o exercício é de audição e escrita, não de leitura.
+ */
 export function FeedbackCaracteres({ esperado, digitado }: Props) {
-  const caracteresEsperados = esperado.split('')
+  if (digitado.length === 0) {
+    return (
+      <div className="feedback-caracteres feedback-vazio" aria-label="Ainda não escreveste nada">
+        A aguardar a tua escrita…
+      </div>
+    )
+  }
 
   return (
-    <div className="feedback-caracteres" aria-label="Comparação da digitação com a frase ouvida">
-      {caracteresEsperados.map((caractere, indice) => {
-        const digitadoNaPosicao = digitado[indice]
-        let classe = 'char-pendente'
-        if (digitadoNaPosicao !== undefined) {
-          classe = digitadoNaPosicao === caractere ? 'char-certo' : 'char-errado'
-        }
-        const cursorAqui = indice === digitado.length
+    <div className="feedback-caracteres" aria-label="A tua escrita, comparada com o que ouviste">
+      {digitado.split('').map((caractere, indice) => {
+        const classe = caractere === esperado[indice] ? 'char-certo' : 'char-errado'
         return (
-          <span key={indice} className={`char ${classe} ${cursorAqui ? 'char-cursor' : ''}`}>
+          <span key={indice} className={`char ${classe}`}>
             {caractere === ' ' ? ' ' : caractere}
           </span>
         )
       })}
-      {digitado.length > caracteresEsperados.length && (
-        <span className="char char-excedente">{digitado.slice(caracteresEsperados.length)}</span>
-      )}
+      <span className="char-cursor" />
     </div>
   )
 }

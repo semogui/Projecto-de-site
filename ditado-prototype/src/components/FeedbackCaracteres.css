@@ -11,6 +11,14 @@
   word-break: break-word;
 }
 
+.feedback-vazio {
+  color: var(--texto-fraco);
+  font-family: inherit;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+}
+
 .char {
   color: var(--texto-fraco);
   white-space: pre;
@@ -25,18 +33,18 @@
   text-decoration: underline wavy var(--erro);
 }
 
-.char-excedente {
-  color: var(--erro);
-  opacity: 0.6;
-}
-
 .char-cursor {
-  border-left: 2px solid var(--acento-forte);
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--acento-forte);
   animation: piscar 1s step-start infinite;
 }
 
 @keyframes piscar {
   50% {
-    border-color: transparent;
+    opacity: 0;
   }
 }
