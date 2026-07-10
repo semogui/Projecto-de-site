@@ -90,6 +90,19 @@
         return result;
     }
 
+    // Sattolo's algorithm: produces a full-cycle permutation, so every
+    // position ends up with a different value than it started with. Used to
+    // fill each blank with a wrong word (borrowed from another blank's
+    // answer) instead of leaving it empty.
+    function sattoloShuffle(array) {
+        const result = array.slice();
+        for (let i = result.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * i);
+            [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+    }
+
     function renderLevelBar() {
         levelBar.innerHTML = '';
         LEVELS.forEach((level, index) => {
@@ -156,19 +169,27 @@
         wordBank.innerHTML = '';
 
         const parts = level.text.split(/(\*\*[^*]+\*\*)/g);
-        const answers = [];
-        let blankIndex = 0;
+        const answers = parts
+            .filter((part) => part.startsWith('**') && part.endsWith('**'))
+            .map((part) => part.slice(2, -2));
 
+        // Every blank starts pre-filled with another blank's correct word
+        // (never its own), so the text reads as "wrong words waiting to be
+        // swapped" instead of empty gaps.
+        const wrongWords = sattoloShuffle(answers);
+
+        let blankIndex = 0;
         parts.forEach((part) => {
             if (part.startsWith('**') && part.endsWith('**')) {
                 const answer = part.slice(2, -2);
+                const wrongWord = wrongWords[blankIndex];
                 const blank = document.createElement('span');
                 blank.className = 'blank';
                 blank.dataset.answer = answer;
+                blank.dataset.wrongWord = wrongWord;
                 blank.dataset.blankId = 'b' + blankIndex;
-                blank.textContent = answer; // reserves correct width, hidden via color:transparent
+                blank.textContent = wrongWord;
                 textPassage.appendChild(blank);
-                answers.push(answer);
                 blankIndex += 1;
             } else {
                 textPassage.appendChild(document.createTextNode(part));
@@ -355,6 +376,7 @@
         const isCorrect = chip.dataset.word.trim().toLowerCase() === blank.dataset.answer.trim().toLowerCase();
 
         if (isCorrect) {
+            blank.textContent = blank.dataset.answer;
             blank.classList.add('correct');
             chip.classList.add('used');
             blanksSolved += 1;
@@ -429,6 +451,8 @@
         document.querySelectorAll('.blank').forEach((blank) => {
             if (!blank.classList.contains('correct')) {
                 blank.classList.add('revealed');
+                blank.innerHTML = '<span class="wrong-word">' + blank.dataset.wrongWord + '</span>'
+                    + '<span class="right-word">' + blank.dataset.answer + '</span>';
             }
         });
 

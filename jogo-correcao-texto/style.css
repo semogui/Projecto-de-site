@@ -458,36 +458,54 @@ body {
 
 .blank {
     display: inline-block;
-    min-width: 3.4em;
     text-align: center;
     margin: 0 3px;
     padding: 2px 8px;
-    border-bottom: 3px dashed var(--accent);
     border-radius: 6px;
-    background: rgba(106, 92, 240, 0.06);
-    color: transparent;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    background: rgba(229, 72, 77, 0.08);
+    color: var(--danger);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-style: wavy;
+    text-decoration-color: rgba(229, 72, 77, 0.65);
+    text-underline-offset: 3px;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
     vertical-align: bottom;
+    cursor: default;
 }
 .blank.drop-hover {
     background: rgba(106, 92, 240, 0.18);
-    border-color: var(--accent-dark);
+    color: var(--accent-dark);
+    text-decoration-color: var(--accent-dark);
     transform: scale(1.05);
 }
 .blank.correct {
     color: var(--success);
-    border: none;
     background: var(--success-bg);
+    text-decoration: none;
     font-weight: 700;
     padding: 3px 10px;
 }
 .blank.revealed {
-    color: var(--danger);
-    border: none;
     background: var(--danger-bg);
+    border-radius: 6px;
     font-weight: 700;
-    text-decoration: line-through;
     padding: 3px 10px;
+    text-decoration: none;
+}
+.blank.revealed .wrong-word {
+    color: var(--danger);
+    text-decoration: line-through;
+}
+.blank.revealed .wrong-word::after {
+    content: '→';
+    display: inline-block;
+    margin: 0 6px;
+    color: var(--muted);
+    text-decoration: none;
+}
+.blank.revealed .right-word {
+    color: var(--success);
 }
 .blank.shake {
     animation: shake 0.35s ease;
