@@ -35,7 +35,11 @@
 
   /* ---------------- Elementos ---------------- */
   const el = {
-    levelTabs: document.getElementById("level-tabs"),
+    levelSelect: document.getElementById("level-select"),
+    levelCards: document.getElementById("level-cards"),
+    gameScreen: document.getElementById("game-screen"),
+    btnChangeLevel: document.getElementById("btn-change-level"),
+    siteFooter: document.getElementById("site-footer"),
     levelBadge: document.getElementById("level-badge"),
     phaseCounter: document.getElementById("phase-counter"),
     timerToggle: document.getElementById("timer-toggle"),
@@ -107,28 +111,43 @@
     setTimeout(() => t.remove(), 3200);
   }
 
-  /* ---------------- Nível / Tabs ---------------- */
-  function renderLevelTabs() {
-    el.levelTabs.innerHTML = "";
+  /* ---------------- Ecrã de seleção de nível ---------------- */
+  function renderLevelCards() {
+    el.levelCards.innerHTML = "";
     LEVEL_ORDER.forEach((lvl) => {
-      const data = SENTENCE_BANK[lvl];
-      const btn = document.createElement("button");
-      btn.className = "level-tab" + (lvl === state.level ? " active" : "");
-      btn.style.borderColor = data.color;
-      if (lvl === state.level) btn.style.background = data.color;
-      btn.textContent = data.label;
-      btn.addEventListener("click", () => startLevel(lvl));
-      el.levelTabs.appendChild(btn);
+      const bank = SENTENCE_BANK[lvl];
+      const earned = bank.sentences.reduce((sum, s) => sum + (progress.stars[s.id] || 0), 0);
+      const max = bank.sentences.length * 3;
+      const card = document.createElement("button");
+      card.className = "level-card";
+      card.style.setProperty("--card-color", bank.color);
+      card.innerHTML = `<h3>${bank.label}</h3><p>${bank.sentences.length} frases para organizar</p><span class="level-card-progress">${earned}/${max} ⭐</span>`;
+      card.addEventListener("click", () => startLevel(lvl));
+      el.levelCards.appendChild(card);
     });
+  }
+
+  function showLevelSelect() {
+    stopTimer();
+    renderLevelCards();
+    el.levelSelect.classList.remove("hidden");
+    el.gameScreen.classList.add("hidden");
+    el.btnChangeLevel.classList.add("hidden");
+    el.siteFooter.classList.remove("hidden");
   }
 
   function startLevel(lvl) {
     state.level = lvl;
     state.order = SENTENCE_BANK[lvl].sentences.map((s) => s.id);
     state.index = 0;
-    renderLevelTabs();
+    el.levelSelect.classList.add("hidden");
+    el.gameScreen.classList.remove("hidden");
+    el.btnChangeLevel.classList.remove("hidden");
+    el.siteFooter.classList.add("hidden");
     loadPhase();
   }
+
+  el.btnChangeLevel.addEventListener("click", showLevelSelect);
 
   /* ---------------- Carregar fase ---------------- */
   function loadPhase() {
@@ -598,6 +617,5 @@
 
   /* ---------------- Arranque ---------------- */
   updateHeaderStats();
-  renderLevelTabs();
-  startLevel(state.level);
+  showLevelSelect();
 })();

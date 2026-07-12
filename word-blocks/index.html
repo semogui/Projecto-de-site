@@ -13,19 +13,23 @@
     <span class="logo-block c1">W</span><span class="logo-block c2">O</span><span class="logo-block c3">R</span><span class="logo-block c4">D</span>
     <span class="logo-block c5">B</span><span class="logo-block c6">L</span><span class="logo-block c7">O</span><span class="logo-block c8">C</span><span class="logo-block c1">K</span><span class="logo-block c2">S</span>
   </a>
-  <p class="tagline">Aprende inglês construindo frases, um bloco de cada vez.</p>
 
   <div class="topbar-actions">
     <div class="stat" title="Pontuação total">⭐ <span id="stat-score">0</span></div>
     <div class="stat" title="Combo atual">🔥 <span id="stat-combo">0</span></div>
+    <button id="btn-change-level" class="ghost-btn hidden">🔀 Nível</button>
     <button id="btn-progress" class="ghost-btn">📊 Progresso</button>
     <button id="btn-ranking" class="ghost-btn">🏆 Ranking</button>
   </div>
 </header>
 
-<main class="game-wrap">
+<!-- Ecrã de seleção de nível -->
+<section id="level-select" class="level-select">
+  <p class="level-select-intro">Aprende inglês construindo frases, um bloco de cada vez. Escolhe o teu nível:</p>
+  <div class="level-cards" id="level-cards"></div>
+</section>
 
-  <nav class="level-tabs" id="level-tabs"></nav>
+<main class="game-wrap hidden" id="game-screen">
 
   <section class="goal-area">
     <div class="goal-top">
@@ -35,7 +39,6 @@
         <input type="checkbox" id="timer-toggle"> ⏱ Cronómetro
       </label>
     </div>
-    <p class="goal-instruction">Organiza os blocos para formar, em inglês, a frase abaixo:</p>
     <p class="goal-translation" id="goal-translation">—</p>
     <div id="timer-bar-wrap" class="timer-bar-wrap hidden">
       <div id="timer-bar" class="timer-bar"></div>
@@ -43,7 +46,7 @@
   </section>
 
   <section class="build-area">
-    <p class="zone-label">Zona de construção — arrasta os blocos para aqui</p>
+    <p class="zone-label">Zona de construção</p>
     <div id="build-zone" class="zone build-zone" data-zone="build"></div>
   </section>
 
@@ -55,15 +58,15 @@
   </section>
 
   <section class="controls">
-    <button id="btn-listen" class="secondary-btn">🔊 Ouvir frase</button>
-    <button id="btn-reset" class="secondary-btn">↺ Repor blocos</button>
-    <button id="btn-check" class="primary-btn">✅ Verificar resposta</button>
-    <button id="btn-next" class="primary-btn" disabled>➡ Próxima fase</button>
+    <button id="btn-listen" class="secondary-btn">🔊 Ouvir</button>
+    <button id="btn-reset" class="secondary-btn">↺ Repor</button>
+    <button id="btn-check" class="primary-btn">✅ Verificar</button>
+    <button id="btn-next" class="primary-btn" disabled>➡ Próxima</button>
   </section>
 
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer hidden" id="site-footer">
   Word Blocks — protótipo educativo · dados guardados apenas neste navegador (localStorage)
 </footer>
 
