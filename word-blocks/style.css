@@ -97,8 +97,9 @@ body {
   transition: background .15s ease;
 }
 .ghost-btn:hover { background: rgba(255,255,255,0.25); }
+.ghost-btn:disabled { opacity: .4; cursor: not-allowed; }
 
-/* ---------- Level select ---------- */
+/* ---------- Level / theme select ---------- */
 .level-select {
   flex: 1 1 auto;
   max-width: 760px;
@@ -116,6 +117,7 @@ body {
   font-size: 15px;
   margin: 0;
 }
+.back-btn { align-self: flex-start; }
 .level-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -131,6 +133,7 @@ body {
   cursor: pointer;
   border-top: 5px solid var(--card-color, var(--c1));
 }
+.level-card:disabled { opacity: .5; cursor: not-allowed; }
 .level-card h3 { margin: 0 0 6px; font-size: 17px; }
 .level-card p { margin: 0 0 10px; font-size: 13px; color: var(--ink-soft); }
 .level-card .level-card-progress { font-size: 12px; font-weight: 700; color: var(--card-color, var(--c1)); }
@@ -175,6 +178,7 @@ body {
 .phase-counter { font-size: 12px; color: var(--ink-soft); flex: 1; }
 
 .timer-toggle { font-size: 12px; color: var(--ink-soft); cursor: pointer; user-select: none; }
+.timer-toggle:has(input:disabled) { color: var(--c5); font-weight: 700; cursor: not-allowed; }
 
 .goal-translation { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; }
 
@@ -394,6 +398,67 @@ body {
 .ranking-table tr.me { background: #eef4ff; font-weight: 700; }
 
 .modal-actions { display:flex; gap:10px; justify-content:center; margin-top:16px; }
+
+/* ---------- Admin ---------- */
+.admin-label { display: block; font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-bottom: 14px; }
+.admin-select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  font-size: 14px;
+}
+
+.admin-theme-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.admin-theme-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #f4f6fb;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.admin-theme-toggle { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 140px; cursor: pointer; }
+.admin-theme-count { color: var(--ink-soft); font-size: 12px; }
+.admin-edit-btn, .admin-delete-btn {
+  border: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.admin-form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.admin-form input {
+  flex: 1;
+  min-width: 160px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  font-size: 13px;
+}
+.admin-sentence-form { flex-direction: column; }
+.admin-sentence-form input { min-width: 0; }
+
+.admin-theme-editor { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; }
+.admin-sentence-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.admin-sentence-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: #f4f6fb;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.admin-sentence-row em { color: var(--ink-soft); font-style: normal; }
 
 /* ---------- Toasts ---------- */
 .toast-container {

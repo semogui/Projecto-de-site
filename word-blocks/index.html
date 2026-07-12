@@ -20,6 +20,7 @@
     <button id="btn-change-level" class="ghost-btn hidden">🔀 Nível</button>
     <button id="btn-progress" class="ghost-btn">📊 Progresso</button>
     <button id="btn-ranking" class="ghost-btn">🏆 Ranking</button>
+    <button id="btn-admin" class="ghost-btn">🛠️ Admin</button>
   </div>
 </header>
 
@@ -29,14 +30,21 @@
   <div class="level-cards" id="level-cards"></div>
 </section>
 
+<!-- Ecrã de seleção de tema -->
+<section id="theme-select" class="level-select hidden">
+  <button id="btn-back-to-levels" class="secondary-btn back-btn">← Nível</button>
+  <p class="level-select-intro" id="theme-select-intro">Escolhe um tema:</p>
+  <div class="level-cards" id="theme-cards"></div>
+</section>
+
 <main class="game-wrap hidden" id="game-screen">
 
   <section class="goal-area">
     <div class="goal-top">
       <span class="level-badge" id="level-badge"></span>
       <span class="phase-counter" id="phase-counter"></span>
-      <label class="timer-toggle">
-        <input type="checkbox" id="timer-toggle"> ⏱ Cronómetro
+      <label class="timer-toggle" id="timer-toggle-label">
+        <input type="checkbox" id="timer-toggle"> ⏱ Modo Mestre
       </label>
     </div>
     <p class="goal-translation" id="goal-translation">—</p>
@@ -99,14 +107,47 @@
   </div>
 </div>
 
-<!-- Painel de fim de nível -->
+<!-- Painel de fim de tema -->
 <div id="modal-level-complete" class="modal hidden">
   <div class="modal-card centered">
-    <h2>🎉 Nível concluído!</h2>
+    <h2>🎉 Tema concluído!</h2>
     <p id="level-complete-text"></p>
     <div class="modal-actions">
-      <button id="btn-replay-level" class="secondary-btn">Repetir nível</button>
-      <button id="btn-next-level" class="primary-btn">Avançar de nível</button>
+      <button id="btn-replay-level" class="secondary-btn">Repetir tema</button>
+      <button id="btn-next-level" class="primary-btn">Escolher outro tema</button>
+    </div>
+  </div>
+</div>
+
+<!-- Painel de Admin -->
+<div id="modal-admin" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" data-close="admin">×</button>
+    <h2>🛠️ Administração de conteúdo</h2>
+    <p class="modal-note">Cria temas e frases por nível. Só temas ativos aparecem para os estudantes.</p>
+
+    <label class="admin-label">Nível
+      <select id="admin-level-select" class="admin-select"></select>
+    </label>
+
+    <h3>Temas deste nível</h3>
+    <div id="admin-theme-list" class="admin-theme-list"></div>
+
+    <form id="admin-new-theme-form" class="admin-form">
+      <input type="text" id="admin-new-theme-name" placeholder="Nome do novo tema (ex: Compras e Dinheiro)" required>
+      <button type="submit" class="secondary-btn">+ Criar tema</button>
+    </form>
+
+    <div id="admin-theme-editor" class="admin-theme-editor hidden">
+      <h3>Frases de "<span id="admin-editing-theme-name"></span>"</h3>
+      <div id="admin-sentence-list" class="admin-sentence-list"></div>
+      <form id="admin-new-sentence-form" class="admin-form admin-sentence-form">
+        <input type="text" id="admin-sentence-en" placeholder="Frase em inglês (ex: We go to school by bus.)" required>
+        <input type="text" id="admin-sentence-pt" placeholder="Tradução em português" required>
+        <input type="text" id="admin-sentence-grammar" placeholder="Explicação gramatical breve" required>
+        <input type="text" id="admin-sentence-tag" placeholder="Etiqueta (ex: presente simples)" required>
+        <button type="submit" class="secondary-btn">+ Adicionar frase</button>
+      </form>
     </div>
   </div>
 </div>

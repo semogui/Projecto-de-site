@@ -3,40 +3,52 @@
   "use strict";
 
   const STORAGE_KEY = "wordBlocksProgress_v1";
+  const ADMIN_KEY = "wordBlocksAdminContent_v1";
   const LEVEL_BASE_SCORE = { A1: 10, A2: 15, B1B2: 20 };
   const TIMER_SECONDS = 45;
+  const MASTER_MODE_CONFIRM =
+    "Ativar o modo Mestre?\n\nSerá impossível desativar o cronómetro até que respondas a todas as frases deste tema.";
 
   const ACHIEVEMENTS = [
     { id: "first-phase", icon: "🎯", name: "Primeiro Bloco", desc: "Completa a tua primeira frase." },
     { id: "three-stars", icon: "🌟", name: "Perfeição", desc: "Consegue 3 estrelas numa fase." },
     { id: "combo-5", icon: "🔥", name: "Combo x5", desc: "Alcança um combo de 5 acertos seguidos." },
     { id: "combo-10", icon: "🚀", name: "Combo x10", desc: "Alcança um combo de 10 acertos seguidos." },
-    { id: "master-A1", icon: "🥉", name: "Mestre A1", desc: "Completa todas as frases do nível A1." },
-    { id: "master-A2", icon: "🥈", name: "Mestre A2", desc: "Completa todas as frases do nível A2." },
-    { id: "master-B1B2", icon: "🥇", name: "Mestre B1/B2", desc: "Completa todas as frases do nível B1/B2." },
-    { id: "no-mistakes-5", icon: "🎓", name: "Sem Erros", desc: "Completa 5 fases seguidas à primeira tentativa." }
+    { id: "master-A1", icon: "🥉", name: "Mestre A1", desc: "Completa todos os temas ativos do nível A1." },
+    { id: "master-A2", icon: "🥈", name: "Mestre A2", desc: "Completa todos os temas ativos do nível A2." },
+    { id: "master-B1B2", icon: "🥇", name: "Mestre B1/B2", desc: "Completa todos os temas ativos do nível B1/B2." },
+    { id: "no-mistakes-5", icon: "🎓", name: "Sem Erros", desc: "Completa 5 fases seguidas à primeira tentativa." },
+    { id: "master-mode", icon: "🔒", name: "Modo Mestre", desc: "Termina um tema inteiro em Modo Mestre." }
   ];
 
-  /* ---------------- Estado ---------------- */
   let progress = loadProgress();
+  let adminData = loadAdminData();
 
   let state = {
-    level: LEVEL_ORDER[0],
-    order: [],          // ids de frases do nível, ordem de jogo
+    level: null,
+    theme: null,
+    order: [],
     index: 0,
     sentence: null,
     attempts: 0,
     flawlessStreak: progress.flawlessStreak || 0,
     timerEnabled: false,
+    masterMode: false,
     timeLeft: TIMER_SECONDS,
     timerHandle: null,
-    locked: false
+    locked: false,
+    adminEditingLevel: null,
+    adminEditingThemeId: null
   };
 
   /* ---------------- Elementos ---------------- */
   const el = {
     levelSelect: document.getElementById("level-select"),
     levelCards: document.getElementById("level-cards"),
+    themeSelect: document.getElementById("theme-select"),
+    themeCards: document.getElementById("theme-cards"),
+    themeSelectIntro: document.getElementById("theme-select-intro"),
+    btnBackToLevels: document.getElementById("btn-back-to-levels"),
     gameScreen: document.getElementById("game-screen"),
     btnChangeLevel: document.getElementById("btn-change-level"),
     siteFooter: document.getElementById("site-footer"),
@@ -57,14 +69,28 @@
     statCombo: document.getElementById("stat-combo"),
     btnProgress: document.getElementById("btn-progress"),
     btnRanking: document.getElementById("btn-ranking"),
+    btnAdmin: document.getElementById("btn-admin"),
     modalProgress: document.getElementById("modal-progress"),
     modalRanking: document.getElementById("modal-ranking"),
+    modalAdmin: document.getElementById("modal-admin"),
     modalLevelComplete: document.getElementById("modal-level-complete"),
     levelCompleteText: document.getElementById("level-complete-text"),
     btnReplayLevel: document.getElementById("btn-replay-level"),
     btnNextLevel: document.getElementById("btn-next-level"),
     btnResetProgress: document.getElementById("btn-reset-progress"),
-    toastContainer: document.getElementById("toast-container")
+    toastContainer: document.getElementById("toast-container"),
+    adminLevelSelect: document.getElementById("admin-level-select"),
+    adminThemeList: document.getElementById("admin-theme-list"),
+    adminNewThemeForm: document.getElementById("admin-new-theme-form"),
+    adminNewThemeName: document.getElementById("admin-new-theme-name"),
+    adminThemeEditor: document.getElementById("admin-theme-editor"),
+    adminEditingThemeName: document.getElementById("admin-editing-theme-name"),
+    adminSentenceList: document.getElementById("admin-sentence-list"),
+    adminNewSentenceForm: document.getElementById("admin-new-sentence-form"),
+    adminSentenceEn: document.getElementById("admin-sentence-en"),
+    adminSentencePt: document.getElementById("admin-sentence-pt"),
+    adminSentenceGrammar: document.getElementById("admin-sentence-grammar"),
+    adminSentenceTag: document.getElementById("admin-sentence-tag")
   };
 
   /* ---------------- Persistência ---------------- */
@@ -78,6 +104,96 @@
 
   function saveProgress() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  }
+
+  function loadAdminData() {
+    try {
+      const raw = localStorage.getItem(ADMIN_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { /* ignora dados corrompidos */ }
+    const data = {};
+    LEVEL_ORDER.forEach((lvl) => { data[lvl] = { customThemes: [], overrides: {} }; });
+    return data;
+  }
+
+  function saveAdminData() {
+    localStorage.setItem(ADMIN_KEY, JSON.stringify(adminData));
+  }
+
+  function levelAdmin(lvl) {
+    if (!adminData[lvl]) adminData[lvl] = { customThemes: [], overrides: {} };
+    return adminData[lvl];
+  }
+
+  /* ---------------- Temas (built-in + admin) ---------------- */
+  function getAllThemes(lvl) {
+    const la = levelAdmin(lvl);
+    const builtIn = SENTENCE_BANK[lvl].themes.map((t) => ({
+      ...t,
+      active: la.overrides[t.id] !== undefined ? la.overrides[t.id] : t.active,
+      custom: false
+    }));
+    return builtIn.concat(la.customThemes);
+  }
+
+  function getActiveThemes(lvl) {
+    return getAllThemes(lvl).filter((t) => t.active);
+  }
+
+  function findTheme(lvl, themeId) {
+    return getAllThemes(lvl).find((t) => t.id === themeId) || null;
+  }
+
+  function getAllSentencesForLevel(lvl) {
+    return getAllThemes(lvl).reduce((acc, t) => acc.concat(t.sentences), []);
+  }
+
+  function toggleThemeActive(lvl, theme) {
+    const la = levelAdmin(lvl);
+    if (theme.custom) {
+      const custom = la.customThemes.find((t) => t.id === theme.id);
+      if (custom) custom.active = !custom.active;
+    } else {
+      la.overrides[theme.id] = !theme.active;
+    }
+    saveAdminData();
+  }
+
+  function addCustomTheme(lvl, name) {
+    const la = levelAdmin(lvl);
+    const theme = { id: "custom-" + Date.now().toString(36), name, active: true, sentences: [], custom: true };
+    la.customThemes.push(theme);
+    saveAdminData();
+    return theme;
+  }
+
+  function deleteCustomTheme(lvl, themeId) {
+    const la = levelAdmin(lvl);
+    la.customThemes = la.customThemes.filter((t) => t.id !== themeId);
+    saveAdminData();
+  }
+
+  function addSentenceToCustomTheme(lvl, themeId, data) {
+    const la = levelAdmin(lvl);
+    const theme = la.customThemes.find((t) => t.id === themeId);
+    if (!theme) return;
+    const words = data.en.trim().split(/\s+/).filter(Boolean);
+    theme.sentences.push({
+      id: themeId + "-" + Date.now().toString(36),
+      words,
+      translation: data.pt,
+      grammar: data.grammar,
+      tag: data.tag
+    });
+    saveAdminData();
+  }
+
+  function deleteSentenceFromCustomTheme(lvl, themeId, sentenceId) {
+    const la = levelAdmin(lvl);
+    const theme = la.customThemes.find((t) => t.id === themeId);
+    if (!theme) return;
+    theme.sentences = theme.sentences.filter((s) => s.id !== sentenceId);
+    saveAdminData();
   }
 
   /* ---------------- Utilidades ---------------- */
@@ -116,13 +232,15 @@
     el.levelCards.innerHTML = "";
     LEVEL_ORDER.forEach((lvl) => {
       const bank = SENTENCE_BANK[lvl];
-      const earned = bank.sentences.reduce((sum, s) => sum + (progress.stars[s.id] || 0), 0);
-      const max = bank.sentences.length * 3;
+      const sentences = getAllSentencesForLevel(lvl);
+      const earned = sentences.reduce((sum, s) => sum + (progress.stars[s.id] || 0), 0);
+      const max = sentences.length * 3;
+      const themeCount = getActiveThemes(lvl).length;
       const card = document.createElement("button");
       card.className = "level-card";
       card.style.setProperty("--card-color", bank.color);
-      card.innerHTML = `<h3>${bank.label}</h3><p>${bank.sentences.length} frases para organizar</p><span class="level-card-progress">${earned}/${max} ⭐</span>`;
-      card.addEventListener("click", () => startLevel(lvl));
+      card.innerHTML = `<h3>${bank.label}</h3><p>${themeCount} tema${themeCount === 1 ? "" : "s"} disponíve${themeCount === 1 ? "l" : "is"}</p><span class="level-card-progress">${earned}/${max} ⭐</span>`;
+      card.addEventListener("click", () => showThemeSelect(lvl));
       el.levelCards.appendChild(card);
     });
   }
@@ -131,37 +249,73 @@
     stopTimer();
     renderLevelCards();
     el.levelSelect.classList.remove("hidden");
+    el.themeSelect.classList.add("hidden");
     el.gameScreen.classList.add("hidden");
     el.btnChangeLevel.classList.add("hidden");
     el.siteFooter.classList.remove("hidden");
   }
 
-  function startLevel(lvl) {
+  /* ---------------- Ecrã de seleção de tema ---------------- */
+  function showThemeSelect(lvl) {
+    stopTimer();
     state.level = lvl;
-    state.order = SENTENCE_BANK[lvl].sentences.map((s) => s.id);
-    state.index = 0;
+    const bank = SENTENCE_BANK[lvl];
+    el.themeSelectIntro.textContent = `${bank.label} — escolhe um tema:`;
+    el.themeCards.innerHTML = "";
+    const themes = getActiveThemes(lvl);
+    if (themes.length === 0) {
+      el.themeCards.innerHTML = `<p class="level-select-intro">Ainda não há temas ativos neste nível. Pede a um administrador para ativar ou criar um tema.</p>`;
+    }
+    themes.forEach((theme) => {
+      const earned = theme.sentences.reduce((sum, s) => sum + (progress.stars[s.id] || 0), 0);
+      const max = theme.sentences.length * 3;
+      const card = document.createElement("button");
+      card.className = "level-card";
+      card.style.setProperty("--card-color", bank.color);
+      card.innerHTML = `<h3>${theme.name}</h3><p>${theme.sentences.length} frases para organizar</p><span class="level-card-progress">${earned}/${max} ⭐</span>`;
+      card.disabled = theme.sentences.length === 0;
+      card.addEventListener("click", () => startTheme(lvl, theme));
+      el.themeCards.appendChild(card);
+    });
+
     el.levelSelect.classList.add("hidden");
+    el.themeSelect.classList.remove("hidden");
+    el.gameScreen.classList.add("hidden");
+    el.btnChangeLevel.classList.add("hidden");
+    el.siteFooter.classList.remove("hidden");
+  }
+
+  el.btnBackToLevels.addEventListener("click", showLevelSelect);
+  el.btnChangeLevel.addEventListener("click", showLevelSelect);
+
+  /* ---------------- Iniciar tema ---------------- */
+  function startTheme(lvl, theme) {
+    state.level = lvl;
+    state.theme = theme;
+    state.order = theme.sentences.map((s) => s.id);
+    state.index = 0;
+
+    el.levelSelect.classList.add("hidden");
+    el.themeSelect.classList.add("hidden");
     el.gameScreen.classList.remove("hidden");
     el.btnChangeLevel.classList.remove("hidden");
     el.siteFooter.classList.add("hidden");
     loadPhase();
   }
 
-  el.btnChangeLevel.addEventListener("click", showLevelSelect);
-
   /* ---------------- Carregar fase ---------------- */
   function loadPhase() {
-    stopTimer();
+    if (!state.masterMode) stopTimer();
     state.attempts = 0;
     state.locked = false;
     const bank = SENTENCE_BANK[state.level];
     const id = state.order[state.index];
-    state.sentence = bank.sentences.find((s) => s.id === id);
+    state.sentence = state.theme.sentences.find((s) => s.id === id);
 
     el.levelBadge.textContent = bank.label;
     el.levelBadge.style.background = bank.color + "22";
     el.levelBadge.style.color = bank.color;
-    el.phaseCounter.textContent = `Frase ${state.index + 1} de ${bank.sentences.length}`;
+    el.phaseCounter.textContent = `${state.theme.name} · Frase ${state.index + 1} de ${state.theme.sentences.length}`;
     el.goalTranslation.textContent = state.sentence.translation;
 
     el.feedback.className = "feedback-panel hidden";
@@ -292,7 +446,7 @@
     return null;
   }
 
-  /* ---------------- Timer ---------------- */
+  /* ---------------- Timer / Modo Mestre ---------------- */
   function startTimer() {
     el.timerBarWrap.classList.remove("hidden");
     state.timeLeft = TIMER_SECONDS;
@@ -318,14 +472,35 @@
   }
 
   el.timerToggle.addEventListener("change", (e) => {
-    state.timerEnabled = e.target.checked;
-    if (!state.timerEnabled) {
+    if (e.target.checked) {
+      const confirmed = window.confirm(MASTER_MODE_CONFIRM);
+      if (!confirmed) {
+        e.target.checked = false;
+        return;
+      }
+      state.masterMode = true;
+      state.timerEnabled = true;
+      el.timerToggle.disabled = true;
+      el.btnChangeLevel.disabled = true;
+      showToast("🔒 Modo Mestre ativado até terminares o tema.");
+      startTimer();
+    } else {
+      state.timerEnabled = false;
       stopTimer();
       el.timerBarWrap.classList.add("hidden");
-    } else {
-      startTimer();
     }
   });
+
+  function endMasterMode() {
+    if (!state.masterMode) return;
+    state.masterMode = false;
+    state.timerEnabled = false;
+    el.timerToggle.checked = false;
+    el.timerToggle.disabled = false;
+    el.btnChangeLevel.disabled = false;
+    el.timerBarWrap.classList.add("hidden");
+    unlockAchievement("master-mode");
+  }
 
   function onTimeout() {
     state.locked = true;
@@ -377,7 +552,7 @@
 
   function onCorrect(buildBlocks) {
     state.locked = true;
-    stopTimer();
+    if (!state.masterMode) stopTimer();
     buildBlocks.forEach((b) => { b.classList.add("locked", "correct-pop"); });
 
     const firstTry = state.attempts === 1;
@@ -402,6 +577,7 @@
       id: state.sentence.id,
       text: state.sentence.words.join(" "),
       level: state.level,
+      theme: state.theme.name,
       stars,
       score: gained,
       date: new Date().toLocaleDateString("pt-PT")
@@ -474,34 +650,38 @@
       state.index++;
       loadPhase();
     } else {
-      levelComplete();
+      themeComplete();
     }
   }
 
-  function levelComplete() {
-    const bank = SENTENCE_BANK[state.level];
-    const total = bank.sentences.reduce((sum, s) => sum + (progress.stars[s.id] || 0), 0);
-    const achId = "master-" + state.level;
-    unlockAchievement(achId);
+  function themeComplete() {
+    const total = state.theme.sentences.reduce((sum, s) => sum + (progress.stars[s.id] || 0), 0);
+    const wasMasterMode = state.masterMode;
+    endMasterMode();
+    checkLevelMastery(state.level);
 
     el.levelCompleteText.textContent =
-      `Completaste o nível ${bank.label} com ${total}/${bank.sentences.length * 3} estrelas!`;
-
-    const levelIdx = LEVEL_ORDER.indexOf(state.level);
-    el.btnNextLevel.style.display = levelIdx + 1 < LEVEL_ORDER.length ? "inline-block" : "none";
+      `Completaste o tema "${state.theme.name}" com ${total}/${state.theme.sentences.length * 3} estrelas!` +
+      (wasMasterMode ? " 🔒 Em Modo Mestre!" : "");
 
     el.modalLevelComplete.classList.remove("hidden");
   }
 
+  function checkLevelMastery(lvl) {
+    const sentences = getActiveThemes(lvl).reduce((acc, t) => acc.concat(t.sentences), []);
+    if (sentences.length > 0 && sentences.every((s) => (progress.stars[s.id] || 0) > 0)) {
+      unlockAchievement("master-" + lvl);
+    }
+  }
+
   el.btnReplayLevel.addEventListener("click", () => {
     el.modalLevelComplete.classList.add("hidden");
-    startLevel(state.level);
+    startTheme(state.level, state.theme);
   });
 
   el.btnNextLevel.addEventListener("click", () => {
     el.modalLevelComplete.classList.add("hidden");
-    const idx = LEVEL_ORDER.indexOf(state.level);
-    if (idx + 1 < LEVEL_ORDER.length) startLevel(LEVEL_ORDER[idx + 1]);
+    showThemeSelect(state.level);
   });
 
   /* ---------------- Conquistas ---------------- */
@@ -531,7 +711,8 @@
 
   /* ---------------- Painel de progresso ---------------- */
   function renderProgressModal() {
-    const totalStarsPossible = LEVEL_ORDER.reduce((sum, l) => sum + SENTENCE_BANK[l].sentences.length * 3, 0);
+    const allSentences = LEVEL_ORDER.reduce((acc, lvl) => acc.concat(getAllSentencesForLevel(lvl)), []);
+    const totalStarsPossible = allSentences.length * 3;
     const totalStarsEarned = Object.values(progress.stars).reduce((a, b) => a + b, 0);
 
     document.getElementById("progress-summary").innerHTML = `
@@ -543,9 +724,10 @@
 
     const levelsHtml = LEVEL_ORDER.map((lvl) => {
       const bank = SENTENCE_BANK[lvl];
-      const earned = bank.sentences.reduce((sum, s) => sum + (progress.stars[s.id] || 0), 0);
-      const max = bank.sentences.length * 3;
-      const pct = Math.round((earned / max) * 100);
+      const sentences = getAllSentencesForLevel(lvl);
+      const earned = sentences.reduce((sum, s) => sum + (progress.stars[s.id] || 0), 0);
+      const max = sentences.length * 3;
+      const pct = max ? Math.round((earned / max) * 100) : 0;
       return `<div class="level-progress-row">
         <div class="label"><span>${bank.label}</span><span>${earned}/${max} ⭐</span></div>
         <div class="level-progress-bar"><div class="level-progress-fill" style="width:${pct}%;background:${bank.color}"></div></div>
@@ -561,7 +743,7 @@
     }).join("");
 
     document.getElementById("progress-history").innerHTML = progress.history.slice(0, 10).map((h) => `
-      <tr><td>${h.text}</td><td>${h.level}</td><td>${"⭐".repeat(h.stars)}</td><td>+${h.score}</td><td>${h.date}</td></tr>
+      <tr><td>${h.text}</td><td>${h.level}${h.theme ? " · " + h.theme : ""}</td><td>${"⭐".repeat(h.stars)}</td><td>+${h.score}</td><td>${h.date}</td></tr>
     `).join("") || `<tr><td colspan="5">Ainda sem histórico. Joga a primeira fase!</td></tr>`;
   }
 
@@ -594,6 +776,108 @@
       "</tbody>";
   }
 
+  /* ---------------- Admin ---------------- */
+  function renderAdminLevelSelect() {
+    el.adminLevelSelect.innerHTML = LEVEL_ORDER.map((lvl) =>
+      `<option value="${lvl}">${SENTENCE_BANK[lvl].label}</option>`
+    ).join("");
+  }
+
+  function renderAdminThemeList() {
+    const lvl = el.adminLevelSelect.value;
+    state.adminEditingLevel = lvl;
+    const themes = getAllThemes(lvl);
+    el.adminThemeList.innerHTML = themes.map((t) => `
+      <div class="admin-theme-row" data-theme-id="${t.id}">
+        <label class="admin-theme-toggle">
+          <input type="checkbox" class="admin-toggle-active" data-theme-id="${t.id}" ${t.active ? "checked" : ""}>
+          <span>${t.name}${t.custom ? "" : " <em>(base)</em>"}</span>
+        </label>
+        <span class="admin-theme-count">${t.sentences.length} frases</span>
+        <button class="admin-edit-btn" data-theme-id="${t.id}">✏️ Frases</button>
+        ${t.custom ? `<button class="admin-delete-btn" data-theme-id="${t.id}">🗑️</button>` : ""}
+      </div>
+    `).join("") || `<p class="modal-note">Sem temas neste nível ainda.</p>`;
+
+    el.adminThemeList.querySelectorAll(".admin-toggle-active").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const theme = findTheme(lvl, cb.dataset.themeId);
+        toggleThemeActive(lvl, theme);
+        renderAdminThemeList();
+      });
+    });
+    el.adminThemeList.querySelectorAll(".admin-edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => openAdminThemeEditor(lvl, btn.dataset.themeId));
+    });
+    el.adminThemeList.querySelectorAll(".admin-delete-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (confirm("Apagar este tema e todas as suas frases?")) {
+          deleteCustomTheme(lvl, btn.dataset.themeId);
+          if (state.adminEditingThemeId === btn.dataset.themeId) el.adminThemeEditor.classList.add("hidden");
+          renderAdminThemeList();
+        }
+      });
+    });
+  }
+
+  function openAdminThemeEditor(lvl, themeId) {
+    const theme = findTheme(lvl, themeId);
+    if (!theme) return;
+    state.adminEditingThemeId = themeId;
+    el.adminEditingThemeName.textContent = theme.name;
+    el.adminSentenceList.innerHTML = theme.sentences.map((s) => `
+      <div class="admin-sentence-row">
+        <span>${s.words.join(" ")} <em>— ${s.translation}</em></span>
+        ${theme.custom ? `<button class="admin-delete-btn" data-sentence-id="${s.id}">🗑️</button>` : ""}
+      </div>
+    `).join("") || `<p class="modal-note">Ainda sem frases neste tema.</p>`;
+
+    el.adminSentenceList.querySelectorAll(".admin-delete-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        deleteSentenceFromCustomTheme(lvl, themeId, btn.dataset.sentenceId);
+        openAdminThemeEditor(lvl, themeId);
+        renderAdminThemeList();
+      });
+    });
+
+    el.adminNewSentenceForm.classList.toggle("hidden", !theme.custom);
+    el.adminThemeEditor.classList.remove("hidden");
+  }
+
+  el.btnAdmin.addEventListener("click", () => {
+    renderAdminLevelSelect();
+    renderAdminThemeList();
+    el.adminThemeEditor.classList.add("hidden");
+    el.modalAdmin.classList.remove("hidden");
+  });
+
+  el.adminLevelSelect.addEventListener("change", () => {
+    renderAdminThemeList();
+    el.adminThemeEditor.classList.add("hidden");
+  });
+
+  el.adminNewThemeForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = el.adminNewThemeName.value.trim();
+    if (!name) return;
+    addCustomTheme(state.adminEditingLevel, name);
+    el.adminNewThemeName.value = "";
+    renderAdminThemeList();
+  });
+
+  el.adminNewSentenceForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    addSentenceToCustomTheme(state.adminEditingLevel, state.adminEditingThemeId, {
+      en: el.adminSentenceEn.value,
+      pt: el.adminSentencePt.value,
+      grammar: el.adminSentenceGrammar.value,
+      tag: el.adminSentenceTag.value
+    });
+    el.adminNewSentenceForm.reset();
+    openAdminThemeEditor(state.adminEditingLevel, state.adminEditingThemeId);
+    renderAdminThemeList();
+  });
+
   /* ---------------- Modais genéricos ---------------- */
   el.btnProgress.addEventListener("click", () => {
     renderProgressModal();
@@ -609,7 +893,7 @@
       document.getElementById("modal-" + which).classList.add("hidden");
     });
   });
-  [el.modalProgress, el.modalRanking].forEach((modal) => {
+  [el.modalProgress, el.modalRanking, el.modalAdmin].forEach((modal) => {
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.classList.add("hidden");
     });
