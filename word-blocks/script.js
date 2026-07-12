@@ -7,7 +7,7 @@
   const LEVEL_BASE_SCORE = { A1: 10, A2: 15, B1B2: 20 };
   const TIMER_SECONDS = 45;
   const MASTER_MODE_CONFIRM =
-    "Ativar o modo Mestre?\n\nSerá impossível desativar o cronómetro até que respondas a todas as frases deste tema.";
+    "Será impossível desativar o cronómetro até que respondas a todas as frases deste tema.";
 
   const ACHIEVEMENTS = [
     { id: "first-phase", icon: "🎯", name: "Primeiro Bloco", desc: "Completa a tua primeira frase." },
@@ -73,6 +73,11 @@
     modalProgress: document.getElementById("modal-progress"),
     modalRanking: document.getElementById("modal-ranking"),
     modalAdmin: document.getElementById("modal-admin"),
+    modalConfirm: document.getElementById("modal-confirm"),
+    confirmTitle: document.getElementById("confirm-title"),
+    confirmMessage: document.getElementById("confirm-message"),
+    confirmOkBtn: document.getElementById("confirm-ok-btn"),
+    confirmCancelBtn: document.getElementById("confirm-cancel-btn"),
     modalLevelComplete: document.getElementById("modal-level-complete"),
     levelCompleteText: document.getElementById("level-complete-text"),
     btnReplayLevel: document.getElementById("btn-replay-level"),
@@ -226,6 +231,35 @@
     el.toastContainer.appendChild(t);
     setTimeout(() => t.remove(), 3200);
   }
+
+  /* ---------------- Confirmação (modal próprio, em vez de window.confirm) ---------------- */
+  let confirmResolve = null;
+
+  function showConfirm(message, opts) {
+    opts = opts || {};
+    el.confirmTitle.textContent = opts.title || "Confirmar";
+    el.confirmMessage.innerHTML = message;
+    el.confirmOkBtn.textContent = opts.okLabel || "Confirmar";
+    el.confirmCancelBtn.textContent = opts.cancelLabel || "Cancelar";
+    el.confirmOkBtn.className = opts.danger ? "danger-btn" : "primary-btn";
+    el.modalConfirm.classList.remove("hidden");
+    return new Promise((resolve) => { confirmResolve = resolve; });
+  }
+
+  function resolveConfirm(result) {
+    el.modalConfirm.classList.add("hidden");
+    if (confirmResolve) {
+      const resolve = confirmResolve;
+      confirmResolve = null;
+      resolve(result);
+    }
+  }
+
+  el.confirmOkBtn.addEventListener("click", () => resolveConfirm(true));
+  el.confirmCancelBtn.addEventListener("click", () => resolveConfirm(false));
+  el.modalConfirm.addEventListener("click", (e) => {
+    if (e.target === el.modalConfirm) resolveConfirm(false);
+  });
 
   /* ---------------- Ecrã de seleção de nível ---------------- */
   function renderLevelCards() {
@@ -471,15 +505,18 @@
     el.timerBar.style.width = pct + "%";
   }
 
-  el.timerToggle.addEventListener("change", (e) => {
+  el.timerToggle.addEventListener("change", async (e) => {
     if (e.target.checked) {
-      const confirmed = window.confirm(MASTER_MODE_CONFIRM);
-      if (!confirmed) {
-        e.target.checked = false;
-        return;
-      }
+      e.target.checked = false;
+      const confirmed = await showConfirm(MASTER_MODE_CONFIRM, {
+        title: "Ativar o modo Mestre?",
+        okLabel: "🔒 Ativar",
+        cancelLabel: "Cancelar"
+      });
+      if (!confirmed) return;
       state.masterMode = true;
       state.timerEnabled = true;
+      e.target.checked = true;
       el.timerToggle.disabled = true;
       el.btnChangeLevel.disabled = true;
       showToast("🔒 Modo Mestre ativado até terminares o tema.");
@@ -747,15 +784,17 @@
     `).join("") || `<tr><td colspan="5">Ainda sem histórico. Joga a primeira fase!</td></tr>`;
   }
 
-  document.getElementById("btn-reset-progress").addEventListener("click", () => {
-    if (confirm("Tens a certeza que queres apagar todo o teu progresso guardado?")) {
-      progress = { score: 0, bestCombo: 0, flawlessStreak: 0, stars: {}, achievements: [], history: [] };
-      state.flawlessStreak = 0;
-      saveProgress();
-      updateHeaderStats();
-      renderProgressModal();
-      showToast("Progresso reiniciado.");
-    }
+  document.getElementById("btn-reset-progress").addEventListener("click", async () => {
+    const confirmed = await showConfirm("Tens a certeza que queres apagar todo o teu progresso guardado?", {
+      title: "Reiniciar progresso?", okLabel: "Apagar", danger: true
+    });
+    if (!confirmed) return;
+    progress = { score: 0, bestCombo: 0, flawlessStreak: 0, stars: {}, achievements: [], history: [] };
+    state.flawlessStreak = 0;
+    saveProgress();
+    updateHeaderStats();
+    renderProgressModal();
+    showToast("Progresso reiniciado.");
   });
 
   /* ---------------- Ranking (demo local) ---------------- */
@@ -810,12 +849,14 @@
       btn.addEventListener("click", () => openAdminThemeEditor(lvl, btn.dataset.themeId));
     });
     el.adminThemeList.querySelectorAll(".admin-delete-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (confirm("Apagar este tema e todas as suas frases?")) {
-          deleteCustomTheme(lvl, btn.dataset.themeId);
-          if (state.adminEditingThemeId === btn.dataset.themeId) el.adminThemeEditor.classList.add("hidden");
-          renderAdminThemeList();
-        }
+      btn.addEventListener("click", async () => {
+        const confirmed = await showConfirm("Apagar este tema e todas as suas frases?", {
+          title: "Apagar tema?", okLabel: "Apagar", danger: true
+        });
+        if (!confirmed) return;
+        deleteCustomTheme(lvl, btn.dataset.themeId);
+        if (state.adminEditingThemeId === btn.dataset.themeId) el.adminThemeEditor.classList.add("hidden");
+        renderAdminThemeList();
       });
     });
   }
