@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Blocks — Aprende Inglês a Construir Frases</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="../index.html" title="Voltar ao site">
+    <span class="logo-block c1">W</span><span class="logo-block c2">O</span><span class="logo-block c3">R</span><span class="logo-block c4">D</span>
+    <span class="logo-block c5">B</span><span class="logo-block c6">L</span><span class="logo-block c7">O</span><span class="logo-block c8">C</span><span class="logo-block c1">K</span><span class="logo-block c2">S</span>
+  </a>
+
+  <div class="topbar-actions">
+    <div class="stat" title="Pontuação total">⭐ <span id="stat-score">0</span></div>
+    <div class="stat" title="Combo atual">🔥 <span id="stat-combo">0</span></div>
+    <button id="btn-change-level" class="ghost-btn hidden">🔀 Nível</button>
+    <button id="btn-progress" class="ghost-btn">📊 Progresso</button>
+    <button id="btn-ranking" class="ghost-btn">🏆 Ranking</button>
+    <button id="btn-admin" class="ghost-btn">🛠️ Admin</button>
+  </div>
+</header>
+
+<!-- Ecrã de seleção de nível -->
+<section id="level-select" class="level-select">
+  <p class="level-select-intro">Aprende inglês construindo frases, um bloco de cada vez. Escolhe o teu nível:</p>
+  <div class="level-cards" id="level-cards"></div>
+</section>
+
+<!-- Ecrã de seleção de tema -->
+<section id="theme-select" class="level-select hidden">
+  <button id="btn-back-to-levels" class="secondary-btn back-btn">← Nível</button>
+  <p class="level-select-intro" id="theme-select-intro">Escolhe um tema:</p>
+  <div class="level-cards" id="theme-cards"></div>
+</section>
+
+<main class="game-wrap hidden" id="game-screen">
+
+  <section class="goal-area">
+    <div class="goal-top">
+      <span class="level-badge" id="level-badge"></span>
+      <span class="phase-counter" id="phase-counter"></span>
+      <label class="timer-toggle" id="timer-toggle-label">
+        <input type="checkbox" id="timer-toggle"> ⏱ Modo Mestre
+      </label>
+    </div>
+    <p class="goal-translation" id="goal-translation">—</p>
+    <div id="timer-bar-wrap" class="timer-bar-wrap hidden">
+      <div id="timer-bar" class="timer-bar"></div>
+    </div>
+  </section>
+
+  <section class="build-area">
+    <p class="zone-label">Zona de construção</p>
+    <div id="build-zone" class="zone build-zone" data-zone="build"></div>
+  </section>
+
+  <section id="feedback-panel" class="feedback-panel hidden"></section>
+
+  <section class="bank-area">
+    <p class="zone-label">Blocos disponíveis</p>
+    <div id="bank-zone" class="zone bank-zone" data-zone="bank"></div>
+  </section>
+
+  <section class="controls">
+    <button id="btn-listen" class="secondary-btn">🔊 Ouvir</button>
+    <button id="btn-reset" class="secondary-btn">↺ Repor</button>
+    <button id="btn-check" class="primary-btn">✅ Verificar</button>
+    <button id="btn-next" class="primary-btn" disabled>➡ Próxima</button>
+  </section>
+
+</main>
+
+<footer class="site-footer hidden" id="site-footer">
+  Word Blocks — protótipo educativo · dados guardados apenas neste navegador (localStorage)
+</footer>
+
+<!-- Painel de Progresso -->
+<div id="modal-progress" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" data-close="progress">×</button>
+    <h2>📊 O meu progresso</h2>
+    <div class="progress-summary" id="progress-summary"></div>
+    <h3>Estrelas por nível</h3>
+    <div id="progress-levels"></div>
+    <h3>Medalhas</h3>
+    <div id="progress-achievements" class="achievements-grid"></div>
+    <h3>Histórico recente</h3>
+    <table class="history-table">
+      <thead><tr><th>Frase</th><th>Nível</th><th>⭐</th><th>Pontos</th><th>Data</th></tr></thead>
+      <tbody id="progress-history"></tbody>
+    </table>
+    <button id="btn-reset-progress" class="danger-btn">Reiniciar progresso</button>
+  </div>
+</div>
+
+<!-- Painel de Ranking -->
+<div id="modal-ranking" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" data-close="ranking">×</button>
+    <h2>🏆 Ranking (demonstração local)</h2>
+    <p class="modal-note">Numa versão ligada à plataforma, este ranking seria partilhado entre todos os estudantes de uma turma. Aqui mostra dados de exemplo + a tua pontuação.</p>
+    <table class="ranking-table" id="ranking-table"></table>
+  </div>
+</div>
+
+<!-- Confirmação genérica -->
+<div id="modal-confirm" class="modal hidden">
+  <div class="modal-card centered">
+    <h2 id="confirm-title">Confirmar</h2>
+    <p id="confirm-message"></p>
+    <div class="modal-actions">
+      <button id="confirm-cancel-btn" class="secondary-btn">Cancelar</button>
+      <button id="confirm-ok-btn" class="primary-btn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Painel de fim de tema -->
+<div id="modal-level-complete" class="modal hidden">
+  <div class="modal-card centered">
+    <h2>🎉 Tema concluído!</h2>
+    <p id="level-complete-text"></p>
+    <div class="modal-actions">
+      <button id="btn-replay-level" class="secondary-btn">Repetir tema</button>
+      <button id="btn-next-level" class="primary-btn">Escolher outro tema</button>
+    </div>
+  </div>
+</div>
+
+<!-- Painel de Admin -->
+<div id="modal-admin" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" data-close="admin">×</button>
+    <h2>🛠️ Administração de conteúdo</h2>
+    <p class="modal-note">Cria temas e frases por nível. Só temas ativos aparecem para os estudantes.</p>
+
+    <label class="admin-label">Nível
+      <select id="admin-level-select" class="admin-select"></select>
+    </label>
+
+    <h3>Temas deste nível</h3>
+    <div id="admin-theme-list" class="admin-theme-list"></div>
+
+    <form id="admin-new-theme-form" class="admin-form">
+      <input type="text" id="admin-new-theme-name" placeholder="Nome do novo tema (ex: Compras e Dinheiro)" required>
+      <button type="submit" class="secondary-btn">+ Criar tema</button>
+    </form>
+
+    <div id="admin-theme-editor" class="admin-theme-editor hidden">
+      <h3>Frases de "<span id="admin-editing-theme-name"></span>"</h3>
+      <div id="admin-sentence-list" class="admin-sentence-list"></div>
+      <form id="admin-new-sentence-form" class="admin-form admin-sentence-form">
+        <input type="text" id="admin-sentence-en" placeholder="Frase em inglês (ex: We go to school by bus.)" required>
+        <input type="text" id="admin-sentence-pt" placeholder="Tradução em português" required>
+        <input type="text" id="admin-sentence-grammar" placeholder="Explicação gramatical breve" required>
+        <input type="text" id="admin-sentence-tag" placeholder="Etiqueta (ex: presente simples)" required>
+        <button type="submit" class="secondary-btn">+ Adicionar frase</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="sentences.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
