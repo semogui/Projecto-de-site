@@ -379,10 +379,14 @@
     });
   }
 
-  /* ---------------- Drag & Drop (Pointer Events) ---------------- */
+  /* ---------------- Drag & Drop (Pointer Events) + tap-to-move ---------------- */
+  const TAP_THRESHOLD = 8; // px de tolerância antes de considerar "arrastar" em vez de "tocar"
+
   let dragging = null;
   let placeholder = null;
   let dragOffsetX = 0, dragOffsetY = 0;
+  let pendingBlock = null;
+  let pointerStartX = 0, pointerStartY = 0;
 
   function makeDraggable(block) {
     block.addEventListener("pointerdown", onPointerDown);
@@ -394,6 +398,15 @@
     e.preventDefault();
     try { block.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
 
+    pendingBlock = block;
+    pointerStartX = e.clientX;
+    pointerStartY = e.clientY;
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+  }
+
+  function beginDrag(block, e) {
     const rect = block.getBoundingClientRect();
     dragOffsetX = e.clientX - rect.left;
     dragOffsetY = e.clientY - rect.top;
@@ -412,13 +425,17 @@
     block.style.top = rect.top + "px";
     block.style.width = rect.width + "px";
     block.style.zIndex = 1000;
-
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
   }
 
   function onPointerMove(e) {
-    if (!dragging) return;
+    if (!pendingBlock) return;
+
+    if (!dragging) {
+      const moved = Math.hypot(e.clientX - pointerStartX, e.clientY - pointerStartY);
+      if (moved < TAP_THRESHOLD) return;
+      beginDrag(pendingBlock, e);
+    }
+
     dragging.style.left = (e.clientX - dragOffsetX) + "px";
     dragging.style.top = (e.clientY - dragOffsetY) + "px";
 
@@ -439,24 +456,38 @@
   }
 
   function onPointerUp() {
-    if (!dragging) return;
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerup", onPointerUp);
 
-    dragging.style.position = "";
-    dragging.style.left = "";
-    dragging.style.top = "";
-    dragging.style.width = "";
-    dragging.style.zIndex = "";
-    dragging.classList.remove("dragging");
+    if (dragging) {
+      dragging.style.position = "";
+      dragging.style.left = "";
+      dragging.style.top = "";
+      dragging.style.width = "";
+      dragging.style.zIndex = "";
+      dragging.classList.remove("dragging");
 
-    placeholder.parentNode.insertBefore(dragging, placeholder);
-    placeholder.remove();
-    document.querySelectorAll(".zone").forEach((z) => z.classList.remove("drag-over"));
+      placeholder.parentNode.insertBefore(dragging, placeholder);
+      placeholder.remove();
+      document.querySelectorAll(".zone").forEach((z) => z.classList.remove("drag-over"));
 
-    dragging = null;
-    placeholder = null;
+      dragging = null;
+      placeholder = null;
+    } else if (pendingBlock) {
+      tapMoveBlock(pendingBlock);
+    }
+
+    pendingBlock = null;
     clearFeedback();
+  }
+
+  function tapMoveBlock(block) {
+    if (state.locked) return;
+    if (block.parentNode === el.bankZone) {
+      el.buildZone.appendChild(block);
+    } else if (block.parentNode === el.buildZone) {
+      el.bankZone.appendChild(block);
+    }
   }
 
   function getDragAfterElement(container, x, y) {
